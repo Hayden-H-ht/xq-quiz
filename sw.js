@@ -1,8 +1,9 @@
 /* 心晴题库 · 离线缓存 Service Worker
    作用：联网打开过一次后，断网再次打开仍可刷题。
-   说明：本文件同时被页面当作普通脚本加载，因此在有 window 的环境直接退出。 */
+   说明：缓存名保持稳定，不再随题库更新改名，避免每次更新都清掉离线缓存；
+        作答进度保存在 localStorage（另有一份镜像备份），不依赖此缓存。 */
 if (typeof window === 'undefined') {
-  var CACHE = 'xq-1227-v1';
+  var CACHE = 'xq-quiz-offline-v1';
   var BASE = new URL('./', self.location).href;
 
   self.addEventListener('install', function (event) {
@@ -21,7 +22,9 @@ if (typeof window === 'undefined') {
     event.waitUntil(
       caches.keys().then(function (keys) {
         return Promise.all(keys.map(function (key) {
-          return key === CACHE ? null : caches.delete(key);
+          // 只清理早期按题量命名的旧缓存；稳定缓存保留，后续更新不会再被删除
+          if (key !== CACHE && key.indexOf('xq-') === 0) return caches.delete(key);
+          return null;
         }));
       }).then(function () {
         return self.clients.claim();
