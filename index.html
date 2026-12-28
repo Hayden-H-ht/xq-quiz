@@ -1084,7 +1084,7 @@
       }).join("");
       let rangeFilters = "";
       if (session.source === "chapter") {
-        const chapter = CHAPTER_MAP.get(session.chapter);
+        const chapter = CHAPTER_MAP.get(Number(session.chapter)) || { questions: session.ids.map(id => QUESTION_MAP.get(id)).filter(Boolean) };
         const available = [...new Set(chapter.questions.map(item => item.type))];
         const chapterOptions = DATA.chapters.map(item => `<option value="${item.id}" ${item.id === session.chapter ? "selected" : ""}>${item.title} · ${esc(item.name)}（${item.questions.length}题）</option>`).join("");
         const typeButtons = ["all", ...available].map(type => {
