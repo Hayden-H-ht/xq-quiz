@@ -1101,7 +1101,7 @@
         <div class="progress-track" style="height:6px;margin-bottom:18px"><div class="progress-bar" style="width:${progress}%"></div></div>
         <div class="practice-layout">
           <article class="question-card">
-            <div class="question-top"><span class="tag chapter">${esc(CHAPTER_MAP.get(question.chapter).title)}</span><span class="tag type">${TYPE_LABEL[question.type]}</span><span class="tag">${esc(question.difficulty)}</span><span class="question-index"><strong>${String(session.index + 1).padStart(2,"0")}</strong> / ${String(total).padStart(2,"0")}</span></div>
+            <div class="question-top">${(() => { const ch = CHAPTER_MAP.get(question.chapter); const typeText = TYPE_LABEL[question.type]; const same = ch.title === typeText; const chapterText = same && ch.name !== ch.title ? ch.name : ch.title; return `<span class="tag chapter">${esc(chapterText)}</span>${same && ch.name === ch.title ? "" : `<span class="tag type">${typeText}</span>`}`; })()}<span class="tag">${esc(question.difficulty)}</span><span class="question-index"><strong>${String(session.index + 1).padStart(2,"0")}</strong> / ${String(total).padStart(2,"0")}</span></div>
             <h3 class="question-text">${esc(question.question)}</h3>
             ${question.type === "multiple" && !readOnly && !hasResult(question) ? `<div class="question-hint">${icon("info")}本题有多个正确答案，选择后请点击确认答案</div>` : ""}
             ${isSubjective(question) && !readOnly ? `<div class="question-hint">${icon("info")}简答与分析题先作答，再对照原文参考答案自评</div>` : ""}
