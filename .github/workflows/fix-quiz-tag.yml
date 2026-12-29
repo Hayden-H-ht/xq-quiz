@@ -1,0 +1,30 @@
+name: Fix quiz tag
+on:
+  push:
+    paths:
+      - .github/workflows/fix-quiz-tag.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch index.html
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = '<div class="question-top"><span class="tag chapter">${esc(CHAPTER_MAP.get(question.chapter).title)}</span><span class="tag type">${TYPE_LABEL[question.type]}</span>'
+          new = '<div class="question-top">${(() => { const ch = CHAPTER_MAP.get(question.chapter); const typeText = TYPE_LABEL[question.type]; const same = ch.title === typeText; const chapterText = same && ch.name !== ch.title ? ch.name : ch.title; return `<span class="tag chapter">${esc(chapterText)}</span>${same && ch.name === ch.title ? "" : `<span class="tag type">${typeText}</span>`}`; })()}'
+          assert s.count(old) == 1, s.count(old)
+          p.write_text(s.replace(old, new), encoding='utf-8', newline='\n')
+          Path('.github/workflows/fix-quiz-tag.yml').unlink()
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "Fix duplicate quiz type tag"; git push; fi
