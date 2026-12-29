@@ -1,0 +1,45 @@
+name: Fix C code stems
+on:
+  push:
+    paths:
+      - .github/workflows/fix-c-code.yml
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply fixes
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          fixes = json.loads(Path('c_code_fix.json').read_text(encoding='utf-8'))
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          prefix = 'const COURSES = '
+          start = s.index(prefix) + len(prefix)
+          obj, end = json.JSONDecoder().raw_decode(s[start:])
+          n = 0
+          for course in obj:
+              if course['id'] != 'c':
+                  continue
+              for ch in course['chapters']:
+                  for q in ch['questions']:
+                      if q['id'] in fixes:
+                          q['question'] = fixes[q['id']]
+                          n += 1
+          assert n == len(fixes), (n, len(fixes))
+          line = prefix + json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+          p.write_text(s[:start] + line + s[start + end:], encoding='utf-8', newline='\n')
+          Path('c_code_fix.json').unlink()
+          Path('.github/workflows/fix-c-code.yml').unlink()
+          print('fixed', n)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "Fix mismatched code stems in C course"; git push; fi
