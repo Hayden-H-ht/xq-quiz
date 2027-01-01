@@ -413,6 +413,8 @@
       .session-tools .btn { flex: 1; }
       .resume-card { align-items: flex-start; padding: 14px; }
       .resume-card p { max-width: 210px; }
+      .english-practice-cta { align-items: stretch; flex-direction: column; gap: 12px; margin: 14px 0 18px; padding: 16px; }
+      .english-practice-cta .btn { width: 100%; }
       .question-footer .btn { min-width: 0; padding-inline: 14px; }
       .answer-line { grid-template-columns: 64px 1fr; }
       .answer-feedback { flex-wrap: wrap; }
@@ -433,6 +435,9 @@
     @media (max-width: 380px) {
       .hero h2 { font-size: 24px; }
       .hero { padding: 24px 20px; }
+      .english-practice-cta-copy strong { font-size: 17px; }
+      .english-practice-cta-copy p { font-size: 11px; }
+      .english-practice-cta .btn { padding-inline: 14px; }
       .stat-icon { display: none; }
       .number-grid { grid-template-columns: repeat(6, 1fr); }
       .question-top { gap: 5px; }
@@ -502,6 +507,15 @@
 
     .speak-btn { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: 12px; vertical-align: middle; }
     .speak-btn .icon { width: 14px; height: 14px; }
+    .english-practice-cta {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 18px 0 22px; padding: 18px 20px;
+      border: 1px solid #d8d2ff; border-radius: 18px; background: linear-gradient(110deg, var(--primary-soft), #fff 72%);
+      box-shadow: 0 9px 24px rgba(102,87,217,.08);
+    }
+    .english-practice-cta-copy { min-width: 0; }
+    .english-practice-cta-copy strong { display: block; color: var(--primary-dark); font-size: 18px; line-height: 1.4; }
+    .english-practice-cta-copy p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .english-practice-cta .btn { flex: 0 0 auto; min-height: 50px; padding: 12px 20px; box-shadow: 0 7px 15px rgba(102,87,217,.2); }
     .english-home-tools { display: grid; gap: 10px; margin-bottom: 20px; }
     .english-home-tools .drills { margin-bottom: 0; }
     .workbook .speak-btn { margin:0; min-height:40px; font-size:14px; }
@@ -3059,6 +3073,10 @@
           <div><div class="eyebrow">${esc(DATA.eyebrow)}</div><h2>${esc(DATA.heroTitle)}<br>${esc(DATA.heroAccent)}</h2><p>${esc(DATA.description)}</p><div class="hero-actions"><button class="btn btn-light" data-action="start" data-chapter="${firstChapter}" data-mode="quiz">开始刷题${icon("arrow")}</button><button class="btn btn-ghost-light" data-action="start" data-chapter="${firstChapter}" data-mode="read">${icon("eye")}先看后练</button></div></div>
           <div class="hero-visual" aria-hidden="true"><div class="orbit"><div class="orbit-core">${icon("logo")}</div><i class="orbit-dot one"></i><i class="orbit-dot two"></i></div></div>
         </section>
+        ${activeCourseId === "english" ? `<section class="english-practice-cta" aria-label="英语课后练习">
+          <div class="english-practice-cta-copy"><strong>课后练习</strong><p>按单元进入 · 180 小题 · 3 道写作</p></div>
+          <button class="btn" data-action="english-practice">${icon("book")}立即进入${icon("arrow")}</button>
+        </section>` : ""}
         <section class="stat-grid" aria-label="学习统计">
           <div class="stat-card"><div class="stat-icon">${icon("book")}</div><div><strong class="stat-value">${ALL.length}</strong><span class="stat-label">${activeCourseId === "english" ? "词表条目" : "当前课程题量"}</span></div></div>
           <button class="stat-card stat-link" data-action="navigate" data-view="history"><div class="stat-icon amber">${icon("edit")}</div><div><strong class="stat-value">${stats.done}</strong><span class="stat-label">已做题目 · 点击查看</span></div></button>
@@ -3067,7 +3085,7 @@
         </section>
         ${!storageAvailable ? `<div class="resume-card"><div><strong>当前浏览器无法保存记录</strong><p>题目仍可正常练习，请勿使用限制本地存储的隐私窗口。</p></div></div>` : ""}
         ${DATA.notice ? `<div class="course-notice">${esc(DATA.notice)}</div>` : ""}
-        ${activeCourseId === "english" ? `<div class="english-home-tools">${drillPicker()}<div class="english-home-actions"><button class="btn btn-soft" data-action="english-practice">${icon("book")}课后练习 · 按单元进入</button>${speechRatePicker()}</div></div>` : ""}
+        ${activeCourseId === "english" ? `<div class="english-home-tools">${drillPicker()}<div class="english-home-actions">${speechRatePicker()}</div></div>` : ""}
         ${resume}
         <div class="section-head"><div><h2>${esc(DATA.unitLabel)}</h2><p>${esc(DATA.unitHint)}</p></div></div>
         <section class="chapter-grid">${chapters}</section>
