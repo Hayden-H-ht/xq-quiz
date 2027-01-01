@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'">
-  <meta name="description" content="心晴题库：七套课程、1965 道题目，含词汇释义与习题解析，支持分课程刷题、独立进度、错题本、作答历史。">
+  <meta name="description" content="心晴题库：七套课程、2006 道基础题及 180 道英语课后题、3 道写作题，含词汇释义与习题解析，支持分课程刷题、独立进度、错题本、作答历史。">
   <title>心晴题库 · 多课程离线学习</title>
   <style>
     :root {
@@ -471,6 +471,45 @@
       .vocab-practice .submit-row small { font-size: 12px; }
     }
     .vocab-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .workbook { display:grid; gap:18px; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+    .workbook .chapter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .workbook .chip-btn { white-space:nowrap; }
+    .workbook .type-chips { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+    @media (max-width:1100px) {
+      .workbook .type-chips { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .workbook .chip-btn { padding:6px 2px; border-radius:13px; }
+      .workbook .chip-btn span { display:block; font-weight:400; }
+    }
+    @media (max-width:560px) {
+      .workbook .chapter-grid { grid-template-columns:minmax(0,1fr); }
+    }
+    .book-hint { display:block; margin-top:10px; color:var(--muted); }
+    .workbook .chapter-card { display:grid; gap:10px; }
+    .workbook button, .workbook select { scroll-margin-block:90px; }
+    .workbook h3 { margin:0; font-size:17px; white-space:pre-line; }
+    .workbook summary { cursor:pointer; color:var(--primary-dark); font-weight:600; }
+    .workbook details p, .workbook .passage { white-space:pre-line; line-height:2; }
+    .book-item { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+    .passage label { white-space:nowrap; color:var(--primary-dark); }
+    .book-item em { font-weight:700; color:var(--primary-dark); text-decoration:underline; }
+    .book-item .english-home-actions, .book-item textarea { margin-top:12px; }
+    .book-option { display:flex; gap:8px; align-items:baseline; padding:8px; cursor:pointer; border-radius:10px; }
+    .book-option:has(:checked) { background:var(--primary-soft); color:var(--primary-dark); }
+    .word-bank { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+    .book-item input:not([type]), .book-item select { max-width:100%; margin:6px 4px 0 0; padding:8px; font-size:16px; border:1px solid var(--line); background:var(--background); border-radius:9px; color:var(--ink); }
+    .book-answer { background:var(--success-soft); padding:12px; margin-top:12px; border-radius:12px; }
+    .book-answer p { margin:6px 0; }
+
+    .speak-btn { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--primary-soft); color: var(--primary-dark); font-size: 12px; vertical-align: middle; }
+    .speak-btn .icon { width: 14px; height: 14px; }
+    .english-home-tools { display: grid; gap: 10px; margin-bottom: 20px; }
+    .english-home-tools .drills { margin-bottom: 0; }
+    .workbook .speak-btn { margin:0; min-height:40px; font-size:14px; }
+    .speak-btn:hover { border-color:var(--primary); }
+    .speech-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; }
+    .english-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .speech-rate { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+    .speech-rate select { min-height: 36px; padding: 5px 22px 5px 9px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); }
     .drills { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 20px; }
     .drill { display: grid; gap: 3px; align-content: center; padding: 11px 4px; border: 1px solid var(--line); border-radius: 13px; color: var(--muted); background: white; font-size: 14px; }
     .drill:hover, .drill[aria-pressed=true] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
@@ -524,7 +563,7 @@
       <div class="topbar-context" id="topbar-course-name">大学生心理健康教育 · 课程题库</div>
       <div class="topbar-actions">
         <button class="btn btn-secondary btn-sm course-switch-btn" data-action="show-courses"><svg class="icon"><use href="#i-book"/></svg><span>切换课程</span></button>
-        <div class="data-pill"><span class="dot"></span><span id="course-data-count">本地题库已就绪 · 1965 题</span></div>
+        <div class="data-pill"><span class="dot"></span><span id="course-data-count">本地题库已就绪 · 2006 题</span></div>
         <button class="icon-btn" data-action="help" aria-label="使用说明" title="使用说明"><svg class="icon"><use href="#i-help"/></svg></button>
       </div>
     </header>
@@ -543,9 +582,9 @@
   <dialog id="help-dialog">
     <div class="dialog-body help-content">
       <h3>使用说明</h3>
-      <p>七套课程共 1965 道题目已全部内置，含词汇释义与习题解析，无需网络、无需安装其他软件。顶部“切换课程”可进入不同课程的独立界面。</p>
+      <p>七套课程内置 2006 道基础题，另有 180 道英语课后题和 3 道写作题，含词汇释义与习题解析，无需网络、无需安装其他软件。顶部“切换课程”可进入不同课程的独立界面。</p>
       <h4>两种学习模式</h4>
-      <p>看题模式直接展示答案；做题模式在选择或填写后即时判断对错，完成练习后可查看本次成绩与答案。大学英语词汇（Units 1–4，共 127 题）仅展示已提交题目的答案，三种练习方式各自保存作答。</p>
+      <p>看题模式直接展示答案；做题模式在选择或填写后即时判断对错，完成练习后可查看本次成绩与答案。大学英语词汇（Units 1–5，共 168 题）仅展示已提交题目的答案，三种练习方式各自保存作答。</p>
       <h4>章节记忆、错题与历史</h4>
       <p>每套课程、每章及各题型的进度独立保存。点击开始做题时可选择继续上次或重新开始。答错的题会进入错题集，点击题干可重做；标记“陌生”会保留重点复习，标记“熟悉”则移出。已做题目页面可查看历史答案、最近结果和详细解析。记录只保存在当前设备浏览器，不会自动同步。</p>
       <h4>电脑、手机离线使用</h4>
@@ -566,9 +605,52 @@
       [1, "College Life", 10, 11],
       [2, "Family", 35, 37],
       [3, "Celebrity", 60, 61],
-      [4, "Transportation", 86, 88]
+      [4, "Transportation", 86, 88],
+      [5, "Festival", 111, 112]
     ];
     const vocabulary = [
+    [111, "△", "vibrant", "adj.", "full of life and energy", "充满生机的；生气勃勃的", "充满活力的；有活力的；生机勃勃的"],
+    [111, "★", "lunar", "adj.", "connected with the moon", "阴历的；月球的；月亮的", "农历的；与月球有关的"],
+    [111, "△", "spring-clean", "v.", "to clean a house, room, etc. thoroughly, including the parts you do not usually clean", "彻底打扫", "大扫除；彻底清扫"],
+    [111, "△", "scroll", "v.", "(computing) to move text on a computer screen up or down so that you can read different parts of it", "滚屏；滚动", ""],
+    [111, "☆", "diligent", "adj.", "showing care and effort in your work or duties", "孜孜不倦的；勤勉的", "勤奋的；勤奋；勤勉；用功的"],
+    [111, "★", "exert", "v.", "to make a big physical or mental effort", "努力；竭力", "尽力；使劲"],
+    [111, "☆", "chore", "n.", "a task that you do regularly", "日常事务；例行工作", "家务；家务活；杂务"],
+    [111, "△", "couplet", "n.", "two lines of poetry of equal length one after the other", "对联", ""],
+    [111, "★", "principal", "adj.", "most important; main", "最重要的；主要的", "主要；首要的"],
+    [111, "★", "essential", "adj.", "completely necessary; extremely important in a particular situation or for a particular activity", "极其重要的", "必要的；必不可少的；至关重要的"],
+    [111, "★", "course", "n.", "any of the separate parts of a meal", "一道菜", ""],
+    [111, "△", "braise", "v.", "to cook meat or vegetables very slowly with a little liquid in a closed container", "煨", "红烧；炖；焖；焖炖；炖煮"],
+    [111, "★", "surplus", "n.", "an amount that is extra or more than you need", "剩余", "剩余量；盈余；余量"],
+    [111, "△", "auspicious", "adj.", "(formal) showing signs that sth. is likely to be successful in the future", "吉利的；吉祥的", "吉利；吉祥"],
+    [111, "★", "indispensable", "adj.", "too important to be without", "不可或缺的；必不可少的", "必需的；不可缺少的"],
+    [111, "★", "senior", "n.", "a person who is older than sb. else", "较……年长者", "年长者；长辈"],
+    [111, "△", "dispel", "v.", "to make sth., especially a feeling or belief, go away or disappear", "驱散；消除（尤指感觉或信仰）", "消除（尤指感受或信仰）；驱除；打消"],
+    [111, "△", "disposable", "adj.", "(finance) available for use", "可动用的；可自由支配的", "可支配的；可用的"],
+    [111, "☆", "expenditure", "n.", "the act of spending or using money; an amount of money spent", "花费；消费", "支出；开支；费用"],
+    [111, "△", "emojis", "n.", "the Japanese term for the ideograms or smileys used in Japanese electronic messages and webpages", "表情符号", "表情图标；绘文字"],
+    [112, "△", "considerably", "adv.", "(formal) much; a lot", "非常；很；相当多地", "相当地；相当；大大地"],
+    [112, "★", "grab", "v.", "to get sb.'s attention", "引人注意；吸引", "吸引注意力；引起注意"],
+    [112, "△", "undeniable", "adj.", "true or certain; that cannot be denied", "不可否认的", "不可否认；无可否认的"],
+    [112, "★", "special", "n.", "something that is not usually available but is provided for a particular purpose or on one occasion", "特别活动（或节目等）", "特别节目；特别活动"],
+    [112, "△", "viewership", "n.", "the number or type of people who watch a particular television programme or television channel", "（电视节目或频道的）观众人数；观众类型", "收看人数；收视人数；观众数量"],
+    [112, "△", "acrobatic", "adj.", "involving or performing difficult acts or movements with the body", "杂技的；杂技般的；杂技演员的", ""],
+    [112, "★", "audience", "n.", "the group of people who have gathered to watch or listen to sth. (a play, concert, sb. speaking, etc.)", "观众；听众", ""],
+    [112, "★", "bang", "n.", "a sudden loud noise", "突然的巨响", "巨响；一声巨响"],
+    [112, "△", "originally", "adv.", "used to describe the situation that existed at the beginning of a particular period or activity, especially before sth. was changed", "原来；起初", "最初；起先；原本"],
+    [112, "△", "legendary", "adj.", "mentioned in stories from ancient times", "传奇的；传说的", ""],
+    [112, "★", "emerge", "v.", "to come out of a dark, confined or hidden place", "（从隐藏处或暗处）出现；浮现；露出", "（从隐蔽处或暗处）出现；显现；显露"],
+    [112, "★", "urban", "adj.", "connected with a town or city", "城市的；都市的；城镇的", "市区的；城区的"],
+    [112, "★", "ban", "n.", "an official rule that says that sth. is not allowed", "禁令", "禁止令；禁制令"],
+    [112, "短语", "kick off", "phr.", "to start an event or activity", "开始", "开场；拉开序幕；（口语）开始"],
+    [112, "短语", "scroll down", "phr.", "to move lower on a screen to see more content", "向下滚动；向下卷动", "下滚；往下滚动；向下滚屏"],
+    [112, "短语", "take in", "phr.", "to absorb or understand information", "吸收；领会", "理解；领悟"],
+    [112, "短语", "at the latest by", "phr.", "no later than a specified time", "最迟", "最晚；不迟于"],
+    [112, "短语", "in the hope of", "phr.", "wanting something to happen as a result", "怀着……的希望", "怀着希望；希望能"],
+    [112, "短语", "become critical of", "phr.", "to start finding fault with someone or something", "开始对……持批评态度", "开始对……挑剔；对……变得批判；对……变得挑剔；变得挑剔；变得批判；开始批评；变得至关重要"],
+    [112, "短语", "ever since", "phr.", "continuously from a particular time until now", "自从", "自从……以来；从那时起"],
+    [112, "短语", "scare away", "phr.", "to frighten someone or something into leaving", "把……吓跑", "把……吓走；吓跑；吓走"],
+
       [10, "△", "inquisitive", "adj.", "very interested in learning about many different things", "好学的；好奇的；兴趣广泛的", "好学；好奇；求知欲强的；爱探究的"],
       [10, "★", "subject", "n.", "an area of knowledge studied in a school, college, etc.", "学科；科目；课程", ""],
       [10, "★", "inspire", "v.", "to give sb. the desire, confidence or enthusiasm to do sth. well", "激励；鼓舞", "鼓励；激发；启发"],
@@ -698,9 +780,9 @@
       [88, "短语", "factor in", "phr.", "to include something when making a calculation or decision", "包括；把……计算在内", "考虑到；计算在内；把考虑在内；考虑在内；计入；将计算在内"]
     ];
     COURSES.push({
-      id: "english", name: "大学英语词汇", shortName: "Units 1–4", eyebrow: "ENGLISH · UNITS 1–4",
+      id: "english", name: "大学英语词汇", shortName: "Units 1–5", eyebrow: "ENGLISH · UNITS 1–5",
       heroTitle: "大学英语词汇", heroAccent: "从理解到拼写",
-      description: "111 个词汇 · 16 条短语。选择提示方式，按单元练习，或先看题熟悉释义。",
+      description: "144 个词汇 · 24 条短语。课后练习另含 180 个小题和 3 道写作题，进度单独保存。",
       unitLabel: "选择单元", unitHint: "按教材顺序排列 · 短语英文释义为补充提示",
       answerSource: "教材词表",
       chapters: englishUnits.map(([id, name, from, to]) => ({
@@ -710,10 +792,13 @@
             id: "english-" + id + "-" + (index + 1), chapter: id, page, mark, term, pos, meaning, extra,
             question: "第 " + (index + 1) + " 条 · 第 " + page + " 页",
             type: mark === "短语" ? "phrase" : "word", difficulty: "P. " + page,
+            analysisNote: term === "kick off" ? "口语用法，表示活动开始。" :
+              term === "become critical of" ? "become critical of 表示开始对……持批评态度。原书译为“变得至关重要”，这一含义通常用 become critical to 表达。" : "",
             analysis: definition, answerSource: "教材第 " + page + " 页" + (mark === "短语" ? " · 短语英文释义为补充提示" : "")
           }))
       }))
     });
+
 
     const drills = {
       zh: ["英文", "中文", ["中文"]],
@@ -721,11 +806,1709 @@
       en: ["英文释义和中文", "英文", ["英文"]]
     };
     function drill() { return ui.session?.drill || db.settings.drill || "zh"; }
+    let speechVoices = [];
+    function refreshSpeechVoices() {
+      if ("speechSynthesis" in window) speechVoices = speechSynthesis.getVoices() || [];
+    }
+    let speakingText = "";
+    function speakEnglish(text) {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) { toast("当前设备不支持英文朗读"); return; }
+      const value = String(text || "").trim();
+      if (!value) return;
+      if (speakingText === value && speechSynthesis.speaking) { speechSynthesis.cancel(); speakingText = ""; return; }
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(value);
+      const local = speechVoices.filter(v => v.localService);
+      const preferred = local.find(v => /^en(-|_)(US|GB|AU|CA)/i.test(v.lang)) || local.find(v => /^en/i.test(v.lang));
+      if (speechVoices.length && !preferred) { toast("请先安装本机英语语音包"); return; }
+      if (preferred) utterance.voice = preferred;
+      utterance.lang = preferred?.lang || "en-US";
+      utterance.rate = Number(db.settings.speechRate) || 0.9;
+      utterance.onerror = event => !["interrupted","canceled"].includes(event.error) && toast("朗读失败，请检查设备语音服务");
+      utterance.onend = () => { speakingText = ""; };
+      speakingText = value;
+      speechSynthesis.speak(utterance);
+    }
+    function stopEnglishSpeech() {
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      speakingText = "";
+    }
+    function speechRatePicker() {
+      const rates = [[0.8,"慢速"],[0.9,"标准"],[1,"稍快"]];
+      return `<label class="speech-rate">语速 <select data-action="speech-rate">${rates.map(([rate,name]) =>
+        `<option value="${rate}" ${rate === (db.settings.speechRate || 0.9) ? "selected" : ""}>${name}</option>`).join("")}</select></label>`;
+    }
+    function speechButton(text, label = "发音") {
+      return `<button class="speak-btn" data-action="speak" data-speak="${esc(text)}" aria-label="朗读 ${esc(text)}" title="点击朗读，再点停止">${icon("play")}<span>${esc(label)}</span></button>`;
+    }
+    if ("speechSynthesis" in window) {
+      refreshSpeechVoices();
+      speechSynthesis.addEventListener?.("voiceschanged", refreshSpeechVoices);
+    }
     function drillPicker() {
       return `<div class="drills" role="group" aria-label="练习方式">${Object.entries(drills).map(([key, [hint, target]]) =>
         `<button class="drill" data-action="drill" data-drill="${key}" aria-pressed="${key === drill()}"><small>看${hint}</small><strong>填${target}</strong></button>`
       ).join("")}</div>`;
     }
+    const ENGLISH_PRACTICE = [
+      {
+        "unit": 1,
+        "title": "College Life",
+        "pages": "12–14",
+        "bank": [
+          "truly",
+          "discover",
+          "gain",
+          "master",
+          "subject",
+          "inspire",
+          "seriously",
+          "critical",
+          "trap",
+          "rarely",
+          "propose",
+          "leadership",
+          "passion",
+          "course",
+          "decade",
+          "independence",
+          "genuine",
+          "sincere",
+          "occasionally",
+          "management",
+          "believe in",
+          "agree with",
+          "bring to",
+          "take advantage of",
+          "compare to"
+        ],
+        "reading": [
+          {
+            "q": "To the author, why will college be the most important years in life?",
+            "options": [
+              "Because you should take the subject seriously.",
+              "Because it is the teacher-taught period.",
+              "Because it is in college that you will truly discover what learning is.",
+              "Because what you lean on isn’t critical."
+            ],
+            "answer": "C",
+            "why": "看作者对大学学习的定义，重点是理解学习本身，并逐渐学会独立解决问题。"
+          },
+          {
+            "q": "Which is not the example of dogma?",
+            "options": [
+              "There is no single simple answer to any question.",
+              "Things are “black and white”.",
+              "Take on the side that you didn’t believe in in a debate.",
+              "“I don’t agree with you, so I won’t support you.”"
+            ],
+            "answer": "A",
+            "why": "A 直接否定只有一种简单答案的看法。C 也有换位思考的意味，本题选项有歧义。"
+          },
+          {
+            "q": "Steve Jobs’ success is a story about ___.",
+            "options": [
+              "passion",
+              "fame",
+              "flexibility",
+              "leadership"
+            ],
+            "answer": "A",
+            "why": "乔布斯因兴趣学习书法，后来把所学用到了电脑字体设计中，主线是 passion。"
+          },
+          {
+            "q": "What’s the most critical to the author as a leader?",
+            "options": [
+              "Gaining trust and respect.",
+              "Be genuine with people and trust them.",
+              "Mutual interest.",
+              "Independence."
+            ],
+            "answer": "A",
+            "why": "领导者的目标是赢得信任和尊重。真诚待人、先信任他人是实现目标的做法。"
+          },
+          {
+            "q": "What is the attitude of the author?",
+            "options": [
+              "Indifferent.",
+              "Negative.",
+              "Expectant.",
+              "Mean."
+            ],
+            "answer": "C",
+            "why": "作者不断鼓励对方珍惜大学生活，语气充满期待。"
+          }
+        ],
+        "drill": [
+          {
+            "q": "It’s important to ___ a good impression when you meet a new client.",
+            "answers": [
+              [
+                "gain",
+                "make",
+                "leave"
+              ]
+            ],
+            "why": "按词库可填 gain。表达给客户留下好印象，更自然的说法是 make 或 leave a good impression。"
+          },
+          {
+            "q": "The critic ___ his work ___ that of Martin Amis.",
+            "answers": [
+              [
+                "compared",
+                "compares"
+              ],
+              [
+                "to",
+                "with"
+              ]
+            ],
+            "why": "compare A to B 表示把 A 与 B 作比较。that 指代前面的 work。"
+          },
+          {
+            "q": "Your decision is ___ to our future.",
+            "answers": [
+              [
+                "critical"
+              ]
+            ],
+            "why": "be critical to 表示对……至关重要。"
+          },
+          {
+            "q": "We ___ the hotel facilities.",
+            "answers": [
+              [
+                "took advantage of",
+                "take advantage of",
+                "have taken advantage of"
+              ]
+            ],
+            "why": "take advantage of 在这里表示充分利用，后接宾馆的设施。"
+          },
+          {
+            "q": "Mexico gained its ___ from Spain in 1821.",
+            "answers": [
+              [
+                "independence"
+              ]
+            ],
+            "why": "its 后面需要名词，gain independence from 表示摆脱……而独立。"
+          },
+          {
+            "q": "I see him ___ in town.",
+            "answers": [
+              [
+                "occasionally"
+              ]
+            ],
+            "why": "频率副词 occasionally 可置于动词宾语之后，表示偶尔。"
+          },
+          {
+            "q": "Michel looked at me with ___ surprise.",
+            "answers": [
+              [
+                "genuine",
+                "sincere"
+              ]
+            ],
+            "why": "形容词 genuine 修饰 surprise，表示发自内心的惊讶。"
+          },
+          {
+            "q": "They don’t ___ living together before marriage.",
+            "answers": [
+              [
+                "believe in",
+                "agree with"
+              ]
+            ],
+            "why": "believe in doing sth. 表示赞成某种做法。介词后用动名词。"
+          },
+          {
+            "q": "He ___ dealing directly with the suppliers.",
+            "answers": [
+              [
+                "proposed",
+                "proposes",
+                "has proposed"
+              ]
+            ],
+            "why": "propose doing sth. 表示建议做某事，注意后面的 dealing。"
+          },
+          {
+            "q": "I am the formal leader of the project but the everyday ___ is done by my assistant.",
+            "answers": [
+              [
+                "management"
+              ]
+            ],
+            "why": "but 引出职责对比，日常管理用 everyday management。"
+          }
+        ],
+        "extraType": "replace",
+        "extra": [
+          {
+            "q": "In the accident, the car was **badly** damaged.",
+            "answers": [
+              [
+                "seriously"
+              ]
+            ],
+            "why": "修饰 damaged 要用副词，seriously 表示程度严重。"
+          },
+          {
+            "q": "He **hardly** ever washes the dishes.",
+            "answers": [
+              [
+                "rarely"
+              ]
+            ],
+            "why": "hardly ever 和 rarely 均表示几乎从不，用 rarely 替换时通常省去 ever。"
+          },
+          {
+            "q": "It’s a piece of music **motivated** by dolphin sounds.",
+            "answers": [
+              [
+                "inspired"
+              ]
+            ],
+            "why": "inspired by 表示创作灵感来自，过去分词短语修饰 music。"
+          },
+          {
+            "q": "She **found** (that) her husband was having an affair.",
+            "answers": [
+              [
+                "discovered"
+              ]
+            ],
+            "why": "discover 后可接 that 从句，原动作发生在过去。"
+          },
+          {
+            "q": "He was a **talent** of disguise.",
+            "answers": [
+              [
+                "master"
+              ]
+            ],
+            "why": "master 指对某项技能非常精通的人，a master of disguise 意为伪装高手。"
+          },
+          {
+            "q": "The mayor has **got** a lot of support from the teacher’s union.",
+            "answers": [
+              [
+                "gained"
+              ]
+            ],
+            "why": "原句已有 has，只替换 got，填过去分词 gained。完整表达是 has gained a lot of support。"
+          },
+          {
+            "q": "This is **actually** a remarkable achievement.",
+            "answers": [
+              [
+                "truly"
+              ]
+            ],
+            "why": "truly 可用来强调这的确是一项非凡的成就。"
+          },
+          {
+            "q": "I don’t **accept** hunting.",
+            "answers": [
+              [
+                "agree with",
+                "believe in"
+              ]
+            ],
+            "why": "agree with 可表示认同一种做法，后接名词或动名词。"
+          },
+          {
+            "q": "The chance meeting awoke the old **love** between them.",
+            "answers": [
+              [
+                "passion"
+              ]
+            ],
+            "why": "passion 在此指强烈的爱恋或激情。"
+          },
+          {
+            "q": "Our **topic** for discussion is homelessness.",
+            "answers": [
+              [
+                "subject"
+              ]
+            ],
+            "why": "subject 可指讨论的主题，后接 for discussion。"
+          }
+        ],
+        "matchOptions": [],
+        "model": "You will truly discover what learning is about in college. → It is in college that you will truly discover what learning is about.",
+        "rewrite": [
+          {
+            "q": "He read three books in the library yesterday.",
+            "answer": "It was in the library that he read three books yesterday.",
+            "why": "用 It was ... that ... 强调地点。强调 yesterday 也能组成正确句子。"
+          },
+          {
+            "q": "That we should learn English well is very important.",
+            "answer": "It is very important that we should learn English well.",
+            "why": "it 作形式主语，原来的 that 从句后置。"
+          },
+          {
+            "q": "That he must be late is very clear.",
+            "answer": "It is very clear that he must be late.",
+            "why": "保留原句的情态动词 must，把较长的主语移到句尾。"
+          },
+          {
+            "q": "He was said to have come to Beijing.",
+            "answer": "It was said that he had come to Beijing.",
+            "why": "据说用 It was said that，来北京发生得更早，改用过去完成时。"
+          },
+          {
+            "q": "That he is ill is a pity.",
+            "answer": "It is a pity that he is ill.",
+            "why": "It is a pity that ... 表示令人遗憾的是……"
+          }
+        ],
+        "translation": [
+          {
+            "q": "最近十年在华留学生人数明显增加。（decade）",
+            "answer": "The number of international students in China has increased significantly over the past decade.",
+            "why": "the number of 作主语按单数处理，过去十年至今用现在完成时。"
+          },
+          {
+            "q": "互联网给人们带来了一个新的世界。（bring to）",
+            "answer": "The Internet has brought a new world to people.",
+            "why": "bring sth. to sb. 表示给某人带来某物，过去分词为 brought。"
+          },
+          {
+            "q": "别助长她的惰性。（encourage）",
+            "answer": "Don’t encourage her laziness.",
+            "why": "否定祈使句用 Don’t 加动词原形，laziness 是名词。"
+          },
+          {
+            "q": "我实在喜欢英语，并且在这一科目上经常拿到“A”。（truly）",
+            "answer": "I truly enjoy English and often get an A in it.",
+            "why": "truly 强调喜欢的程度，字母 A 的读音以元音开头。"
+          },
+          {
+            "q": "在她的领导下，你应该好好利用这个机会学习管理知识。（take advantage of，leadership）",
+            "answer": "Under her leadership, you should take full advantage of this opportunity to learn about management.",
+            "why": "under her leadership 作状语。第二个提示词在截图中被部分遮挡，按句意补全。"
+          }
+        ],
+        "cloze": {
+          "text": "College life has joy, romance, beauty and ___1___ of its own. It is an enjoyable period. There are differences between middle school life and college life. In middle school, students ___2___ more on exams, while in college, they ___3___ have more time to join the communities. A college is a nursery of fashions, ___4___ in dress. College life provides an opportunity for the students to develop their ___5___. They take part in various ___6___ and cultural activities. They develop the capacity to organize functions and participate in them. College life develops their heads and hearts. It is one of the most important periods when students can develop their ___7___ talents. Someone has rightly said that there is no knowledge without college. It is actually the seed-time in the life of a student. It paves the way for a ___8___ and healthy life in the years to come. Those who make the best of their time at college find success waiting for them. An idler or ___9___ repents in his/her future life. So the pleasure of college life can at best be ___10___ into a better future.",
+          "bank": [
+            "particularly",
+            "hidden",
+            "semester",
+            "relatively",
+            "credit",
+            "available",
+            "focus",
+            "discipline",
+            "prosperous",
+            "punctual",
+            "personality",
+            "attraction",
+            "translated",
+            "academic",
+            "time-killer"
+          ],
+          "answers": [
+            "L",
+            "G",
+            "D",
+            "A",
+            "K",
+            "N",
+            "B",
+            "I",
+            "O",
+            "M"
+          ],
+          "why": [
+            "与 joy、romance 和 beauty 并列的名词，指大学生活本身的吸引力。",
+            "focus on 表示集中注意力于……",
+            "与中学相比，大学生相对有更多时间。",
+            "particularly in dress 表示尤其体现在穿着上。",
+            "develop one’s personality 指发展个性。",
+            "academic 与 cultural 并列，修饰 activities。",
+            "hidden talents 表示潜藏的才能。",
+            "prosperous 与 healthy 一起描述未来富足、健康的生活。",
+            "与 idler 并列，指消磨时间的人。",
+            "be translated into 在这里表示被转化为。"
+          ]
+        }
+      },
+      {
+        "unit": 2,
+        "title": "Family",
+        "pages": "37–40",
+        "bank": [
+          "respective",
+          "recognition",
+          "supervision",
+          "marital",
+          "intimacy",
+          "companionship",
+          "enhance",
+          "commitment",
+          "concession",
+          "endurance",
+          "inheritance",
+          "burden",
+          "jurisdiction",
+          "celebrity",
+          "ghetto",
+          "solitary",
+          "crave",
+          "access",
+          "obsolete",
+          "legality"
+        ],
+        "reading": [
+          {
+            "q": "Marriage ___.",
+            "options": [
+              "is the cultural and physical union between two people",
+              "includes social laws and cultural obligations",
+              "is generally recognized by a state, organization, local communities and religious authority",
+              "All of the above."
+            ],
+            "answer": "D",
+            "why": "前三项分别说明结合、义务和社会认可，D 包括三者。"
+          },
+          {
+            "q": "The form of marriage that one woman can marry two or more men is called ___.",
+            "options": [
+              "same-sex marriage",
+              "polygamy",
+              "monogamy",
+              "walking marriages"
+            ],
+            "answer": "B",
+            "why": "选项中 B 是多配偶制的统称。一妻多夫更准确的说法是 polyandry。"
+          },
+          {
+            "q": "What factors do affect traditional family life?",
+            "options": [
+              "Media, television and Internet.",
+              "Television and celebrity image.",
+              "The new laws.",
+              "Both A and B."
+            ],
+            "answer": "D",
+            "why": "媒体、网络和名人形象都能影响家庭观念，选 A、B 的合项。"
+          },
+          {
+            "q": "Which of the following statements is mentioned in the text?",
+            "options": [
+              "Marriage can help a child to develop into a balanced and happy adult.",
+              "New laws are made due to the changing marriage patterns.",
+              "People who are married may be less likely to die from a heart attack.",
+              "Most institutions give concessions to married couples."
+            ],
+            "answer": "D",
+            "why": "第 39 页改写示例提到多数机构给已婚夫妇优惠，直接对应 D。"
+          },
+          {
+            "q": "Which is the cons of marriage?",
+            "options": [
+              "Social restrictions on one’s freedom.",
+              "Stable families produce happier children and a more stable society.",
+              "Emotional and financial independence on the partner.",
+              "More financial and emotional stress."
+            ],
+            "answer": "A",
+            "why": "A 指个人自由受限。D 也可理解为负面影响，题目有歧义，可结合课文自评。"
+          }
+        ],
+        "drill": [
+          {
+            "q": "I wouldn’t call it a ___; I call it a responsibility.",
+            "answers": [
+              [
+                "burden"
+              ]
+            ],
+            "why": "这里把负担与责任相对照。"
+          },
+          {
+            "q": "She leads a very ___ life.",
+            "answers": [
+              [
+                "solitary"
+              ]
+            ],
+            "why": "solitary 修饰 life，表示独自生活。"
+          },
+          {
+            "q": "Food is there to keep you healthy and ___ your enjoyment of life.",
+            "answers": [
+              [
+                "enhance"
+              ]
+            ],
+            "why": "与 keep 并列用动词原形，表示增加生活乐趣。"
+          },
+          {
+            "q": "How well off you are in old age is largely determined by race, sex, and ___ status.",
+            "answers": [
+              [
+                "marital"
+              ]
+            ],
+            "why": "marital status 指婚姻状况。"
+          },
+          {
+            "q": "All men have their ___ duties.",
+            "answers": [
+              [
+                "respective"
+              ]
+            ],
+            "why": "respective duties 表示各自的职责。"
+          },
+          {
+            "q": "A school is a principal’s ___.",
+            "answers": [
+              [
+                "jurisdiction"
+              ]
+            ],
+            "why": "此处指校长的管辖范围。"
+          },
+          {
+            "q": "To reach agreement, both sides must make ___.",
+            "answers": [
+              [
+                "concessions"
+              ]
+            ],
+            "why": "make concessions 表示作出让步，双方让步用复数。"
+          },
+          {
+            "q": "Children should not be left to play without ___.",
+            "answers": [
+              [
+                "supervision"
+              ]
+            ],
+            "why": "without supervision 表示无人看管。"
+          },
+          {
+            "q": "He made a ___ to pay the rent on time.",
+            "answers": [
+              [
+                "commitment"
+              ]
+            ],
+            "why": "make a commitment to do 表示承诺做某事。"
+          },
+          {
+            "q": "Many young children ___ attention.",
+            "answers": [
+              [
+                "crave"
+              ]
+            ],
+            "why": "crave attention 意为渴望关注，主语是复数。"
+          }
+        ],
+        "extraType": "replace",
+        "extra": [
+          {
+            "q": "She feared losing her **inheritance** to her stepmother.",
+            "answers": [
+              [
+                "inheritance",
+                "legacy"
+              ]
+            ],
+            "why": "原图斜体词和词库重复，均为 inheritance。也可用 legacy 表示遗产。"
+          },
+          {
+            "q": "A dog provides some **fellowship**.",
+            "answers": [
+              [
+                "companionship"
+              ]
+            ],
+            "why": "狗能提供陪伴，companionship 对应 fellowship。"
+          },
+          {
+            "q": "His government did not receive full **acceptance** by Britain until July.",
+            "answers": [
+              [
+                "recognition"
+              ]
+            ],
+            "why": "政府获得承认用 receive recognition。"
+          },
+          {
+            "q": "Between them it was more the **closeness** of sisters.",
+            "answers": [
+              [
+                "intimacy"
+              ]
+            ],
+            "why": "intimacy 指姐妹间的亲密感。"
+          },
+          {
+            "q": "He showed remarkable **perseverance** throughout his illness.",
+            "answers": [
+              [
+                "endurance"
+              ]
+            ],
+            "why": "endurance 强调患病期间表现的忍耐力。"
+          },
+          {
+            "q": "In 1944, at the age of 30, Hersey suddenly became a **big shot**.",
+            "answers": [
+              [
+                "celebrity"
+              ]
+            ],
+            "why": "big shot 在这里指名人，冠词 a 已给出。"
+          },
+          {
+            "q": "The poor kid grew up in the **slum**.",
+            "answers": [
+              [
+                "ghetto"
+              ]
+            ],
+            "why": "此处用 ghetto 指生活条件较差的聚居区。"
+          },
+          {
+            "q": "Villagers say the fence would restrict the public **approach** to the hills.",
+            "answers": [
+              [
+                "access"
+              ]
+            ],
+            "why": "access to 表示进入某地的通行权。"
+          },
+          {
+            "q": "With technological changes many traditional skills have become **outdated**.",
+            "answers": [
+              [
+                "obsolete"
+              ]
+            ],
+            "why": "obsolete 表示因技术更新而过时。"
+          },
+          {
+            "q": "Great doubts remain about the **validity** of such measures.",
+            "answers": [
+              [
+                "legality"
+              ]
+            ],
+            "why": "根据词库选 legality，强调措施是否合法。"
+          }
+        ],
+        "matchOptions": [],
+        "model": "Most institutions have policies that give concessions to married couples. From governments to corporations. → Most institutions, from governments to corporations, have policies that give concessions to married couples.",
+        "rewrite": [
+          {
+            "q": "The best way to see a country is to travel on foot. Unless you are pressed for time.",
+            "answer": "The best way to see a country, unless you are pressed for time, is to travel on foot.",
+            "why": "用逗号将条件从句插入主语和系动词之间。"
+          },
+          {
+            "q": "Marjorie’s husband is Colonel Nelson. Colonel Nelson paid us a visit yesterday.",
+            "answer": "Marjorie’s husband, Colonel Nelson, paid us a visit yesterday.",
+            "why": "人名作同位语，补充说明丈夫的身份。"
+          },
+          {
+            "q": "It’s a great mistake not to accept their proposal. I think.",
+            "answer": "It’s a great mistake, I think, not to accept their proposal.",
+            "why": "I think 作插入语，用逗号隔开。"
+          },
+          {
+            "q": "He was a figure that was worth having pity on. Personally speaking.",
+            "answer": "He was, personally speaking, a figure that was worth having pity on.",
+            "why": "把 personally speaking 插入句中表达个人意见。"
+          },
+          {
+            "q": "He lost his job and his girlfriend broke up with him. Worse still.",
+            "answer": "He lost his job and, worse still, his girlfriend broke up with him.",
+            "why": "worse still 放在第二件事情之前，表示更糟的是。"
+          }
+        ],
+        "translation": [
+          {
+            "q": "我不喜欢比尔，他也不喜欢我。（vice versa）",
+            "answer": "I don’t like Bill, and vice versa.",
+            "why": "vice versa 省去了主客体互换后的重复内容。"
+          },
+          {
+            "q": "我们很荣幸能与这样的领导者建立联系。（be associated with）",
+            "answer": "We are honored to be associated with such a leader.",
+            "why": "be honored to 表示很荣幸，后接关联对象。"
+          },
+          {
+            "q": "婚姻中有一些公认的容易引发问题的雷区。（lead to）",
+            "answer": "There are some well-known pitfalls in marriage that can easily lead to problems.",
+            "why": "用 pitfalls 表示雷区，定语从句说明后果。"
+          },
+          {
+            "q": "他们现在进入了日本的大众市场。（access to）",
+            "answer": "They now have access to the Japanese mass market.",
+            "why": "have access to 表示有机会进入某个市场。"
+          },
+          {
+            "q": "研究表明，定期作业可以增强学习效果。（enhance）",
+            "answer": "Research shows that regular homework can enhance learning outcomes.",
+            "why": "can 后接原形，learning outcomes 指学习效果。"
+          }
+        ],
+        "cloze": {
+          "text": "Family activities facilitate ___1___ and help strengthen communication between each member of the family. Have ___2___ family outings to places such as the park, beach or museum, volunteer together for participation in community events, or plan together the ___3___ for family holidays. Establishing family routines and traditions also help to ___4___ a supportive and loving environment. These routines can be on a daily basis, and can be as simple as putting time ___5___ to have meals together or sharing one another’s day with the family. You could also involve your children in household ___6___ and schedule a roster for all members of the family to be involved. Celebrating birthdays, family reunions or special occasions such as Chinese New Year, Hari Raya or Deepavali together are also wonderful platforms to be included as part of the family traditions.\n\nBy having family routines and traditions, it will help ___7___ younger family members’ sense of ___8___ and responsibility, and further shape a family’s ___9___. Spending time together also promotes a sense of belonging for each member and helps to form feelings of familiarity, understanding and trust. With the foundation of strong relationships, when someone is not his/her ___10___ self, you will be able to notice it more quickly and give attention and support.",
+          "bank": [
+            "foster",
+            "regular",
+            "attribute",
+            "identity",
+            "chores",
+            "normal",
+            "interaction",
+            "individual",
+            "commitment",
+            "concession",
+            "mould",
+            "often",
+            "aside",
+            "apart",
+            "itineraries"
+          ],
+          "answers": [
+            "G",
+            "B",
+            "O",
+            "A",
+            "M",
+            "E",
+            "K",
+            "I",
+            "D",
+            "F"
+          ],
+          "why": [
+            "家庭活动促进互动，呼应后面的沟通。",
+            "形容词 regular 修饰定期出游。",
+            "假日出行前需要规划行程。",
+            "foster 表示营造有爱的环境。",
+            "put time aside 表示留出时间。",
+            "household chores 是家务活。",
+            "mould 表示塑造年轻成员的意识。",
+            "commitment 与 responsibility 并列表示投入与责任。",
+            "identity 指家庭特有的认同感。",
+            "normal self 指平时的状态。"
+          ]
+        }
+      },
+      {
+        "unit": 3,
+        "title": "Celebrity",
+        "pages": "62–65",
+        "bank": [
+          "schedule",
+          "animation",
+          "classic",
+          "philosophy",
+          "existence",
+          "popularity",
+          "cite",
+          "interpret",
+          "visual",
+          "committee",
+          "combination",
+          "recognition",
+          "wit",
+          "release",
+          "average",
+          "publish",
+          "contemporary",
+          "announce",
+          "edition",
+          "whopping",
+          "copyright",
+          "name after",
+          "in the blink of an eye",
+          "be impressed with",
+          "fall in love with"
+        ],
+        "reading": [
+          {
+            "q": "Why does Tsai Chih-chung enjoy getting out of bed in the middle of the night?",
+            "options": [
+              "Because he doesn’t want a normal life.",
+              "Because he has a unique schedule.",
+              "Because midnight is quiet to help focus.",
+              "Because he was not sleepy at midnight."
+            ],
+            "answer": "C",
+            "why": "深夜环境安静，有助于专注创作。独特作息只是现象。"
+          },
+          {
+            "q": "What does this word “whopping” mean?",
+            "options": [
+              "Tremendous.",
+              "Fast.",
+              "Outstanding.",
+              "Characteristic."
+            ],
+            "answer": "A",
+            "why": "whopping 强调数量或规模巨大，与 tremendous 相近。"
+          },
+          {
+            "q": "What are Tsai’s books mainly about?",
+            "options": [
+              "Christianity.",
+              "Western wisdom.",
+              "Comedy.",
+              "Chinese traditional culture."
+            ],
+            "answer": "D",
+            "why": "《庄子》等中国典籍对应中国传统文化。"
+          },
+          {
+            "q": "What is the meaning of the sentence “I created a new genre in China”?",
+            "options": [
+              "Tsai is the first man to spread Chinese traditional culture.",
+              "No one tried to translate Chinese classics into different languages.",
+              "Tsai created a new way to interpret Chinese classic culture.",
+              "The cartoon images of his works are simple."
+            ],
+            "answer": "C",
+            "why": "genre 指体裁，这里指用漫画诠释经典的创新形式。"
+          },
+          {
+            "q": "Which of the following is NOT a point Bruya makes about Tsai?",
+            "options": [
+              "He was impressed with Bruya’s knowledge and understanding of classical Chinese literature.",
+              "Tsai is the combination of wit and wisdom.",
+              "Tsai makes Chinese classics more accessible to the public.",
+              "Tsai’s versions make it easier for the reader to enter the world of the ancients through the visual dimension."
+            ],
+            "answer": "A",
+            "why": "A 说的是蔡志忠对 Bruya 的印象，评价方向与题干相反。"
+          }
+        ],
+        "drill": [
+          {
+            "q": "I ___ her by her red hair.",
+            "answers": [
+              [
+                "recognized",
+                "recognised",
+                "recognize",
+                "recognise"
+              ]
+            ],
+            "why": "凭红发认出她，将 recognition 变成动词，英美拼写均可。"
+          },
+          {
+            "q": "She ___ her favourite poem by George Herbert in her paper.",
+            "answers": [
+              [
+                "cited",
+                "cites"
+              ]
+            ],
+            "why": "引用诗句用 cite，叙述已完成的论文可用过去式。"
+          },
+          {
+            "q": "She burst into tears, ___ all her pent-up emotions.",
+            "answers": [
+              [
+                "releasing"
+              ]
+            ],
+            "why": "现在分词作伴随状语，表示释放压抑的情绪。"
+          },
+          {
+            "q": "Who owns the ___ on this movie?",
+            "answers": [
+              [
+                "copyright"
+              ]
+            ],
+            "why": "电影版权是 copyright，常与 own 搭配。"
+          },
+          {
+            "q": "The ___ was established in 1910 and was dissolved in 1952.",
+            "answers": [
+              [
+                "committee"
+              ]
+            ],
+            "why": "能够成立又解散的机构是委员会。"
+          },
+          {
+            "q": "___, the ordinary girl turned into a beautiful woman as she received a makeover.",
+            "answers": [
+              [
+                "In the blink of an eye"
+              ]
+            ],
+            "why": "该短语在句首作时间状语，强调变化很快。"
+          },
+          {
+            "q": "The college is ___ George Washington.",
+            "answers": [
+              [
+                "named after"
+              ]
+            ],
+            "why": "be named after 表示以某人的名字命名。"
+          },
+          {
+            "q": "He was more accustomed to cocktail party chatter than to political or ___ discussions.",
+            "answers": [
+              [
+                "philosophical"
+              ]
+            ],
+            "why": "和 political 并列修饰 discussions，要把 philosophy 变成形容词。"
+          },
+          {
+            "q": "This film is the first British ___ sold to an American network.",
+            "answers": [
+              [
+                "animation"
+              ]
+            ],
+            "why": "film 与电视网提示这里是英国动画片。"
+          },
+          {
+            "q": "The ___ age range is between 35 and 55.",
+            "answers": [
+              [
+                "average"
+              ]
+            ],
+            "why": "average 作形容词修饰 age range，表示平均年龄范围。"
+          }
+        ],
+        "extraType": "synonym",
+        "extra": [
+          {
+            "q": "declare",
+            "answers": [
+              [
+                "announce"
+              ]
+            ],
+            "why": "两个动词都可以表示公开宣布。"
+          },
+          {
+            "q": "modern",
+            "answers": [
+              [
+                "contemporary"
+              ]
+            ],
+            "why": "两者都能描述当代的事物。"
+          },
+          {
+            "q": "wisdom",
+            "answers": [
+              [
+                "wit"
+              ]
+            ],
+            "why": "按词库选 wit，偏重机智和才思。"
+          },
+          {
+            "q": "explain",
+            "answers": [
+              [
+                "interpret"
+              ]
+            ],
+            "why": "interpret 可以表示解释含义。"
+          },
+          {
+            "q": "union",
+            "answers": [
+              [
+                "combination"
+              ]
+            ],
+            "why": "两者都可指多个事物的结合。"
+          },
+          {
+            "q": "traditional",
+            "answers": [
+              [
+                "classic"
+              ]
+            ],
+            "why": "在经典、传统风格的语境下选 classic。"
+          },
+          {
+            "q": "presence",
+            "answers": [
+              [
+                "existence"
+              ]
+            ],
+            "why": "这里的 presence 表示某事物存在。"
+          },
+          {
+            "q": "timetable",
+            "answers": [
+              [
+                "schedule"
+              ]
+            ],
+            "why": "二者都可表示日程表。"
+          },
+          {
+            "q": "prevalence",
+            "answers": [
+              [
+                "popularity"
+              ]
+            ],
+            "why": "prevalence 强调普遍程度，词库中最接近的是流行程度。"
+          },
+          {
+            "q": "be in love with",
+            "answers": [
+              [
+                "fall in love with"
+              ]
+            ],
+            "why": "be 表示处于恋爱状态，fall 强调开始爱上。"
+          }
+        ],
+        "matchOptions": [],
+        "model": "They were late for the class this morning. → They were late for the class this morning, weren’t they?",
+        "rewrite": [
+          {
+            "q": "Jack admitted that he should not have taken away the book.",
+            "answer": "Jack admitted that he should not have taken away the book, didn’t he?",
+            "why": "主句 admitted 为一般过去时肯定式，反问部分用 didn’t he。"
+          },
+          {
+            "q": "He seldom takes part in sports activities.",
+            "answer": "He seldom takes part in sports activities, does he?",
+            "why": "seldom 含否定意义，反问用肯定式。"
+          },
+          {
+            "q": "They have learnt how to use this machine.",
+            "answer": "They have learnt how to use this machine, haven’t they?",
+            "why": "现在完成时沿用助动词 have，反问改为否定。"
+          },
+          {
+            "q": "I think my parents will definitely support me to study abroad.",
+            "answer": "I think my parents will definitely support me to study abroad, won’t they?",
+            "why": "I think 引出观点，反问与从句的 my parents 和 will 对应。"
+          },
+          {
+            "q": "Everything is arranged in a good order.",
+            "answer": "Everything is arranged in a good order, isn’t it?",
+            "why": "Everything 在反问部分用 it 指代。"
+          }
+        ],
+        "translation": [
+          {
+            "q": "会议安排在星期五下午。（schedule）",
+            "answer": "The meeting is scheduled for Friday afternoon.",
+            "why": "be scheduled for 后接安排的时间。"
+          },
+          {
+            "q": "这本词典的第一版于2020年发行。（edition；publish）",
+            "answer": "The first edition of this dictionary was published in 2020.",
+            "why": "第一版用 first edition，发行用过去时被动语态。"
+          },
+          {
+            "q": "他今晚将宣布他要辞去总经理一职。（announce）",
+            "answer": "He will announce tonight that he is resigning as general manager.",
+            "why": "announce 后接 that 从句，resign as 表示辞去某职。"
+          },
+          {
+            "q": "如今，许多新闻似乎更关注名人和流行文化，而不是政治和军事。（celebrity）",
+            "answer": "Nowadays, much of the news seems to focus more on celebrities and popular culture than on politics and military affairs.",
+            "why": "news 是不可数名词，more on ... than on ... 连接两个关注对象。"
+          },
+          {
+            "q": "我对他提出的新措施印象十分深刻。（be impressed with）",
+            "answer": "I was deeply impressed with the new measures he proposed.",
+            "why": "deeply 加强语气，he proposed 修饰 measures。"
+          }
+        ],
+        "cloze": {
+          "text": "De Dao is an App which offers written articles and podcasts from famous personalities that the user must pay for, with topics ranging from music to economics. By May 2017, De Dao had 7 million users. The De Dao ___1___ is just a small part of China’s knowledge economy. Many Chinese people used to be ___2___ to pay for content online. However, these days, many Internet users’ attitudes have changed since they hope to get better one when the free content cannot ___3___ their demand. Meanwhile, Chinese people, especially the young, are suffering from so-called knowledge ___4___. In such a rapidly changing society, people are afraid of not being able to get the ___5___ information and feeling left out. “In big cities, people are too busy to read books and watch movies. Famous personalities can teach you knowledge as if you have read the book or watched the movie yourself.”\n\nHowever, this way of learning has also been ___6___. “Knowledge is not the same as information. It’s ___7___ not something that can be gained by watching a few television shows, any more than it can be gained by reading a few books or listening to a few podcasts.” They believe that to get real knowledge, one has to ask questions, ___8___ and reflect, rather than ___9___ simply on Internet content. In spite of this, it seems that paying for knowledge online is a popular ___10___ that shows no signs of slowing down.",
+          "bank": [
+            "anxiety",
+            "platform",
+            "analyze",
+            "criticized",
+            "latest",
+            "delighted",
+            "phenomenon",
+            "meet",
+            "legislate",
+            "acquire",
+            "certainly",
+            "sustained",
+            "rely",
+            "unwilling",
+            "scarcely"
+          ],
+          "answers": [
+            "B",
+            "N",
+            "H",
+            "A",
+            "E",
+            "D",
+            "K",
+            "C",
+            "M",
+            "G"
+          ],
+          "why": [
+            "上文介绍的应用是一个知识平台。",
+            "后文态度转变说明过去不愿付费。",
+            "meet demand 表示满足需求。",
+            "害怕落后体现了知识焦虑。",
+            "快速变化的社会中人们想得到最新的信息。",
+            "后文提出质疑，此处用被动语态表示受到批评。",
+            "certainly not 加强否定语气。原书将 podcasts 误拼为 prodcasts，此处已更正。",
+            "与提问、反思并列的动作是分析。",
+            "rely on 表示依赖网络内容。",
+            "付费获取知识是一种流行现象。"
+          ]
+        }
+      },
+      {
+        "unit": 4,
+        "title": "Transportation",
+        "pages": "88–91",
+        "bank": [
+          "reliance",
+          "substitute",
+          "commute",
+          "combine",
+          "figure",
+          "emission",
+          "avenue",
+          "generate",
+          "existence",
+          "release",
+          "utilize",
+          "factor",
+          "mobility",
+          "vehicle",
+          "affiliate"
+        ],
+        "reading": [
+          {
+            "q": "What depends on transportation?",
+            "options": [
+              "Trade.",
+              "Supply chains.",
+              "Employees’ commutes.",
+              "All of the above."
+            ],
+            "answer": "D",
+            "why": "贸易、供应链和员工通勤都依赖运输。"
+          },
+          {
+            "q": "The word “avenue” in the text means ___.",
+            "options": [
+              "a street in a town or city",
+              "a choice or way of making progress toward sth.",
+              "a wide straight road with trees on both sides, especially one leading to a big house",
+              "a place where people meet for an organized event"
+            ],
+            "answer": "B",
+            "why": "联系排放途径，avenue 在这里表示方式或渠道。"
+          },
+          {
+            "q": "Which one is NOT the avenue of emission from cars?",
+            "options": [
+              "Tailpipe.",
+              "Engine.",
+              "Evaporation that happens within the fuel system.",
+              "Evaporation at the pump during the fueling process."
+            ],
+            "answer": "B",
+            "why": "三个途径是排气管、供油系统蒸发及加油时蒸发，发动机没有单列。"
+          },
+          {
+            "q": "Which of the following statements is NOT true according to the text?",
+            "options": [
+              "We need to lower our reliance on fossil fuels.",
+              "Substituting automobiles with bikes would reverse climate change.",
+              "Most car-related pollution occurs in the form of direct emissions.",
+              "When the car is parked in the driveway, it will not do harm to the quality of the air."
+            ],
+            "answer": "D",
+            "why": "停车时燃油仍可能蒸发，D 中完全无害的说法有误。"
+          },
+          {
+            "q": "What transportation alternative that can combat climate change is not mentioned?",
+            "options": [
+              "Cycling.",
+              "Electric cars.",
+              "Carpooling.",
+              "Airplanes."
+            ],
+            "answer": "D",
+            "why": "前三项都属于文中讨论的出行替代方案，飞机未列入其中。"
+          }
+        ],
+        "drill": [
+          {
+            "q": "The proposal has ___ a lot of interest.",
+            "answers": [
+              [
+                "generated"
+              ]
+            ],
+            "why": "has 后用过去分词，generate interest 指引起兴趣。"
+          },
+          {
+            "q": "Are you the driver of this ___?",
+            "answers": [
+              [
+                "vehicle"
+              ]
+            ],
+            "why": "this 后接单数名词，driver 提示所驾驶的是车辆。"
+          },
+          {
+            "q": "10,000 balloons ___ at the ceremony.",
+            "answers": [
+              [
+                "were released"
+              ]
+            ],
+            "why": "气球被放飞，复数主语用 were 加过去分词。"
+          },
+          {
+            "q": "I ___ too much on convenience food.",
+            "answers": [
+              [
+                "rely"
+              ]
+            ],
+            "why": "词库中的名词 reliance 要变成动词，rely on 表示依赖。"
+          },
+          {
+            "q": "Nothing can ___ for the advice your doctor is able to give you.",
+            "answers": [
+              [
+                "substitute"
+              ]
+            ],
+            "why": "can 后接原形，substitute for 表示代替。"
+          },
+          {
+            "q": "The group is not ___ to any political party.",
+            "answers": [
+              [
+                "affiliated"
+              ]
+            ],
+            "why": "be affiliated to 表示隶属于某个组织。"
+          },
+          {
+            "q": "You’d better consider this and ___ this into your decision making.",
+            "answers": [
+              [
+                "factor"
+              ]
+            ],
+            "why": "factor sth. into 表示将某事纳入考虑。"
+          },
+          {
+            "q": "We will explore every ___ until we find an answer.",
+            "answers": [
+              [
+                "avenue"
+              ]
+            ],
+            "why": "explore every avenue 表示探索所有可能的途径。"
+          },
+          {
+            "q": "By 2024, this ___ will have risen to 14 million.",
+            "answers": [
+              [
+                "figure"
+              ]
+            ],
+            "why": "后面的具体数值说明此处需要表示数字的名词。"
+          },
+          {
+            "q": "The resources at our disposal could have been better ___.",
+            "answers": [
+              [
+                "utilized",
+                "utilised"
+              ]
+            ],
+            "why": "资源被利用，been 后接过去分词。"
+          }
+        ],
+        "extraType": "match",
+        "extra": [
+          {
+            "q": "necessity",
+            "answers": [
+              [
+                "d"
+              ]
+            ],
+            "why": "indispensable thing 指不可缺少的事物。"
+          },
+          {
+            "q": "generate",
+            "answers": [
+              [
+                "f"
+              ]
+            ],
+            "why": "produce 和 create 都表示产生。"
+          },
+          {
+            "q": "release",
+            "answers": [
+              [
+                "b"
+              ]
+            ],
+            "why": "这里指放出被困的人或物。"
+          },
+          {
+            "q": "mobility",
+            "answers": [
+              [
+                "h"
+              ]
+            ],
+            "why": "易于移动或出行就是行动能力。"
+          },
+          {
+            "q": "substitute",
+            "answers": [
+              [
+                "g"
+              ]
+            ],
+            "why": "take the place of 表示取代。"
+          },
+          {
+            "q": "reverse",
+            "answers": [
+              [
+                "c"
+              ]
+            ],
+            "why": "变成与原先相反的状态即逆转。"
+          },
+          {
+            "q": "avenue",
+            "answers": [
+              [
+                "e"
+              ]
+            ],
+            "why": "这里指取得进展的途径。"
+          },
+          {
+            "q": "minimize",
+            "answers": [
+              [
+                "j"
+              ]
+            ],
+            "why": "降到尽可能低的水平就是最小化。"
+          },
+          {
+            "q": "factor",
+            "answers": [
+              [
+                "a"
+              ]
+            ],
+            "why": "影响某事的原因之一就是因素。"
+          },
+          {
+            "q": "utilize",
+            "answers": [
+              [
+                "i"
+              ]
+            ],
+            "why": "强调出于实际目的加以利用。"
+          }
+        ],
+        "matchOptions": [
+          "one of several things that cause or influence sth.",
+          "to let sb./sth. come out of a place where they have been kept or trapped",
+          "to change sth. completely so that it is the opposite of what it was",
+          "the fact of being necessary; an indispensable thing",
+          "a choice or way of making progress towards sth.",
+          "to produce or create sth.",
+          "to take the place of sb./sth. else",
+          "the ability to move or travel around easily",
+          "to use sth., especially for a practical purpose",
+          "to reduce sth., especially sth. bad, to the lowest possible level"
+        ],
+        "model": "Experts who are affiliated to the Institute for Transportation and Development Policy released a study in 2020. → Experts affiliated to the Institute for Transportation and Development Policy released a study in 2020.",
+        "rewrite": [
+          {
+            "q": "This is the man who organized the activity.",
+            "answer": "This is the man organizing the activity.",
+            "why": "man 与 organize 是主动关系，用现在分词短语作后置定语。"
+          },
+          {
+            "q": "Children above 12 are able to take part in skiing or other activities which are designed for them.",
+            "answer": "Children above 12 are able to take part in skiing or other activities designed for them.",
+            "why": "原图末尾有遮挡，按 designed for them 补全。被动关系保留过去分词。"
+          },
+          {
+            "q": "The rice which grows in this area is of a special kind.",
+            "answer": "The rice growing in this area is of a special kind.",
+            "why": "水稻在当地生长，用 growing 表示主动关系。"
+          },
+          {
+            "q": "He was the first person that passed the examination.",
+            "answer": "He was the first person to pass the examination.",
+            "why": "序数词 first 修饰的名词常接不定式作定语。"
+          },
+          {
+            "q": "The cars that are parked in the fire lane will be ticketed.",
+            "answer": "The cars parked in the fire lane will be ticketed.",
+            "why": "车辆被停放，省去 that are 后保留 parked。"
+          }
+        ],
+        "translation": [
+          {
+            "q": "我们有道义责任保护环境。（obligation）",
+            "answer": "We have a moral obligation to protect the environment.",
+            "why": "have a moral obligation to do 表示有道义责任做某事。"
+          },
+          {
+            "q": "这3个儿子也为家族事业做出了贡献。（contribute to）",
+            "answer": "The three sons also contributed to the family business.",
+            "why": "contribute to 后接名词，family business 指家族事业。"
+          },
+          {
+            "q": "政府未能扭转经济滑坡的趋势。（reverse）",
+            "answer": "The government failed to reverse the trend of economic decline.",
+            "why": "fail to do 表示未能做到，reverse the trend 指扭转趋势。"
+          },
+          {
+            "q": "你的工作有了显著的改进。（significant）",
+            "answer": "There has been a significant improvement in your work.",
+            "why": "significant 修饰名词 improvement，完成时表示已有改进。"
+          },
+          {
+            "q": "把鸡蛋和少量的面粉搅匀。（combine）",
+            "answer": "Combine the eggs with a little flour.",
+            "why": "祈使句用动词原形，combine A with B 表示混合两者。"
+          }
+        ],
+        "cloze": {
+          "text": "When your flight is delayed, try to find out the projected length of the ___1___ so that you can evaluate your options. Airlines are required to regularly ___2___ the public on the ___3___ of delays of 30 minutes or more. But keep in mind that it is sometimes difficult for airlines to ___4___ the total duration of a delay. Weather that had been forecast to improve can instead deteriorate, or a mechanical problem can turn out to be more ___5___ than initially evaluated. If the problem is with ___6___ weather, all flights will probably be late and there is not much you or the airline can do to speed up your departure. If there is a mechanical problem with the aircraft for your particular flight, or if the crew is delayed on an incoming flight, you might be better off trying to arrange another ___7___. It is sometimes easier to make such arrangements by phone than at the airline ___8___. Check to see whether you have to pay a penalty or higher ___9___ for changing your reservations. Changing flights and airlines becomes more difficult and time-consuming if you have checked bags. If you find a flight on another airline, ask the first airline to “endorse” your ticket to the new carrier, which could save you a fare increase. However, there is no rule requiring an airline to do this. Each airline has its own ___10___ about what it will do for delayed passengers waiting in the airport terminal.",
+          "bank": [
+            "complex",
+            "board",
+            "policies",
+            "destination",
+            "update",
+            "fare",
+            "estimate",
+            "delay",
+            "flight",
+            "counter",
+            "deny",
+            "local",
+            "gate",
+            "status",
+            "passport"
+          ],
+          "answers": [
+            "H",
+            "E",
+            "N",
+            "G",
+            "A",
+            "L",
+            "I",
+            "J",
+            "F",
+            "C"
+          ],
+          "why": [
+            "航班晚点后首先要了解延误时长。",
+            "update sb. on sth. 表示向某人通报最新情况。",
+            "status 指延误的当前状态。",
+            "总时长难以预估，to 后用动词原形。",
+            "机械问题可能比预想的更复杂。",
+            "当地天气会影响所有航班。",
+            "another flight 表示换乘另一班飞机。",
+            "电话办理与到航空公司柜台办理形成对照。",
+            "higher fare 指更高的票价。",
+            "各航空公司对延误旅客有各自的处理政策。"
+          ]
+        }
+      }
+    ];
+    const WRITING_PROMPTS = [
+      {
+        "title": "未来校园里的机器人",
+        "q": "Your university newspaper is collecting student essays for an issue about robots on campus. Write an article describing how robots could be used at your university in the future.",
+        "answer": "Last week, I spent twenty minutes looking for a library book that had been put on the wrong shelf. I finally found it among the history books, far from the science section. In the future, a robot could save readers that trouble.\n\nAt night, a small robot could move along the shelves and scan the labels on the books. By morning, staff would have a list of missing or misplaced books. During the day, the same robot could guide new students to the right shelf.\n\nRobots could also help students with limited mobility. For example, a student with a broken leg could order lunch and have a robot deliver it to the dormitory.\n\nI hope our university will invite students to test these machines. We know which everyday tasks take up our time, and we can tell the designers what really helps."
+      },
+      {
+        "title": "让校园生活更便利",
+        "q": "Your university has invited you to suggest ways to make everyday campus life easier for students. Write a proposal to the university explaining your suggestions.",
+        "answer": "I would like to propose two changes that could make daily life easier for students who have classes on opposite sides of campus.\n\nFirst, the university could introduce a lunch reservation service. Students with only half an hour between classes often spend most of it waiting in line. If they could order a meal in the morning and collect it at a separate counter at noon, they would have time to sit down and eat. The kitchen would also know how many meals to prepare.\n\nSecond, I suggest placing a few lockers near the busiest classrooms. Students could leave heavy textbooks there between lessons instead of carrying them all day or walking back to their rooms.\n\nWe could try both ideas in one teaching building and the nearest dining hall for a month. A short student survey would then help the university decide whether to expand the services."
+      },
+      {
+        "title": "大学生是否应至少参加一项科研项目",
+        "q": "A proposal would make participation in at least one research project compulsory for every university student. Respond to the proposal, considering both the need for it and whether it can be put into practice.",
+        "answer": "I support the proposal that every university student should take part in at least one research project, provided that students can choose a question related to their daily lives or their major.\n\nResearch teaches us why evidence matters. Last term, my classmates and I wondered why so many students arrived late for morning classes. We expected most of them to blame their alarm clocks. After interviewing fifty students, we learned that many had to wait for a second campus bus. That small project changed the way I judge a problem.\n\nThe requirement would be practical if universities made room for research in existing courses. Students could work in small groups, share equipment and meet a teacher twice a month. Each student could submit a short account of what they did and learned.\n\nWith this arrangement, even a large class could give everyone a chance to do meaningful research."
+      }
+    ];
+    const workbookKey = "xq-english-workbook-v1";
+    let book = {};
+    try { book = JSON.parse(localStorage.getItem(workbookKey)) || {}; } catch {}
+    function saveBook() {
+      try { localStorage.setItem(workbookKey, JSON.stringify(book)); }
+      catch { toast("浏览器无法保存课后练习，请检查本地存储空间"); }
+    }
+    function wordCount(value) {
+      return (value.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || []).length;
+    }
+    function letter(i) { return String.fromCharCode(65 + i); }
+    function bankList(words, numbered = false) {
+      return `<div class="word-bank">${words.map((word,i) =>
+        speechButton(word, (numbered ? letter(i) + ". " : "") + word)).join("")}</div>`;
+    }
+    function bookSelect(words, value, label, i) {
+      return `<select data-field="${i}" aria-label="${label}"><option value="">${label}</option>${words.map((word,j) =>
+        `<option value="${letter(j)}" ${value === letter(j) ? "selected" : ""}>${label === "选择释义" ? "" : letter(j) + ". "}${esc(word)}</option>`).join("")}</select>`;
+    }
+    function bookQuestion(unit, group, i) {
+      const id = unit.unit + "-" + group + "-" + i;
+      const {values = [], open} = book[id] || {};
+      const passage = group === "cloze";
+      const item = passage ? unit.cloze : unit[group][i];
+      const options = item.options || (group === "extra" && unit.matchOptions.length ? unit.matchOptions : null);
+      let fields;
+      if (passage) {
+        fields = `<div class="passage">${esc(item.text).replace(/___(\d+)___/g, (_, n) =>
+          `<label>${n}. ${bookSelect(item.bank, values[n-1], "第 " + n + " 空", n-1)}</label>`)}</div>`;
+      } else if (options === unit.matchOptions) {
+        fields = bookSelect(options.map((_,j) => "释义 " + letter(j).toLowerCase()), values[0], "选择释义", 0);
+      } else if (options) {
+        fields = options.map((text,j) => `<label class="book-option"><input type="radio" name="${id}" data-field="0" value="${letter(j)}" ${values[0] === letter(j) ? "checked" : ""}>${letter(j)}. ${esc(text)}</label>`).join("");
+      } else if (item.answers) {
+        fields = item.answers.map((_,j) => `<input data-field="${j}" aria-label="第 ${j+1} 空" placeholder="第 ${j+1} 空" autocomplete="off" value="${esc(values[j])}">`).join("");
+      } else {
+        fields = `<textarea class="subjective-input" data-field="0" aria-label="英文作答">${esc(values[0])}</textarea>`;
+      }
+      let feedback = "";
+      if (open) {
+        if (passage) {
+          feedback = item.answers.map((key,j) =>
+            `<p>${j+1}. ${values[j] === key ? "✓" : values[j] ? "再想想" : "未填"} · ${key}. ${esc(item.bank[key.charCodeAt(0)-65])}　${esc(item.why[j])}</p>`).join("");
+        } else {
+          const key = options ? (item.answer || item.answers[0][0]).toUpperCase() : "";
+          const answer = options ? (options === unit.matchOptions ? key.toLowerCase() : key) + ". " + options[key.charCodeAt(0)-65] :
+            item.answers ? item.answers.map(a => a.join(" / ")).join("；") : item.answer;
+          const normalize = v => v.trim().toLowerCase().replace(/\s+/g," ");
+          const ok = options ? values[0] === key : item.answers?.every((a,j) =>
+            a.some(v => normalize(v) === normalize(values[j] || "")));
+          const status = !values.some(v => v?.trim()) ? "" : ok ? "与参考答案一致" : "请自行对照";
+          feedback = `<strong>${esc(answer)}</strong> ${status}<p>${esc(item.why)}</p>`;
+        }
+      }
+      return `<article class="book-item" data-book="${id}" data-index="${i}">
+        ${passage ? "" : `<h3>${i+1}. ${options === unit.matchOptions ? speechButton(item.q,item.q) : esc(item.q).replace(/\*\*(.*?)\*\*/g,"<em>$1</em>")}</h3>`}
+        ${fields}
+        <div class="english-home-actions">
+          <button class="btn btn-soft btn-sm" data-check>${open ? "收起答案" : "核对 / 看答案"}</button>
+          <button class="btn btn-secondary btn-sm" data-redo>重做</button>
+        </div>
+        ${open ? `<div class="book-answer" aria-live="polite">参考答案 · ${feedback}</div>` : ""}
+      </article>`;
+    }
+
+    function bookSections(u) {
+      const extra = {
+        replace:["替换","Replace the italicized parts with words or phrases from the box. Change the form if necessary."],
+        synonym:["同义词","Write the synonyms of the following words or phrases using the box."],
+        match:["匹配","Match words with their explanations."]
+      }[u.extraType];
+      const vocab = [
+        ["drill","选词填空","Fill in the blanks with words or phrases from the box. Change the form if necessary."],
+        ["extra", ...extra]
+      ];
+      return [
+        ["reading","阅读理解","Comprehension of the Text · Choose the best answer for each of the following statements or questions."],
+        ...(u.unit >= 3 ? vocab.reverse() : vocab),
+        ["rewrite","改写","Rewrite the following sentences after the model."],
+        ["translation","翻译","Translate the following sentences into English."],
+        ["cloze","完形填空","Fill in the blanks in the following passage by selecting suitable words from the Word Bank. You may not use any of the words more than once."]
+      ];
+    }
+    function checkedCount(u, group) {
+      if (group === "cloze") return book[u.unit+"-cloze-0"]?.checked ? 10 : 0;
+      return u[group].filter((_,i) => book[u.unit+"-"+group+"-"+i]?.checked).length;
+    }
+    function renderEnglishPracticeHome() {
+      const unit = ENGLISH_PRACTICE.find(u => u.unit === book.unit);
+      const back = `<button class="icon-btn back-btn" data-action="back-english-practice" aria-label="返回英语首页">${icon("left")}</button>`;
+      if (unit) {
+        const sections = bookSections(unit);
+        const [group, title, instructions] = sections.find(([key]) => key === book.group) || sections[0];
+        const cloze = group === "cloze";
+        const matching = group === "extra" && unit.extraType === "match";
+        const useWordBank = group === "drill" || (group === "extra" && !matching);
+        const bank = cloze ? unit.cloze.bank : useWordBank ? unit.bank : null;
+        return `<section class="workbook">
+          <div class="page-title"><button class="icon-btn back-btn" data-unit="0" aria-label="返回课后练习">${icon("left")}</button>
+          <div><h2>Unit ${unit.unit} · ${esc(unit.title)}</h2><p>教材第 ${unit.pages} 页 · 非官方参考答案 · 进度按已核对数计算</p></div></div>
+          <div class="type-chips">${sections.map(([key,label]) => `<button class="chip-btn ${group === key ? "active" : ""}" data-group="${key}">${label} <span>${checkedCount(unit,key)}/${key === "cloze" ? 10 : unit[key].length}</span></button>`).join("")}</div>
+          <div class="question-card"><strong>${title}</strong> · ${instructions}
+          ${group === "reading" ? '<small class="book-hint">配合本单元精读课文作答</small>' : ""}
+          ${bank || matching ? '<small class="book-hint">点击带播放标记的英文朗读，再点停止。</small>' : ""}
+          ${bank ? bankList(bank,cloze) : ""}
+          ${group === "extra" && unit.matchOptions.length ? `<ol type="a">${unit.matchOptions.map(text => `<li>${esc(text)}</li>`).join("")}</ol>` : ""}
+          ${group === "rewrite" ? `<p>Model · ${esc(unit.model)}</p>` : ""}
+          ${(cloze ? [unit.cloze] : unit[group]).map((_,i) => bookQuestion(unit,group,i)).join("")}</div>
+        </section>`;
+      }
+      return `<section class="workbook">
+        <div class="page-title">${back}<div><h2>大学英语 · 课后练习</h2><p>4 个单元，共 180 小题 · 另有写作 3 题</p><p>查看答案即计入已核对，草稿保存在本机。</p></div></div>
+        <div class="chapter-grid">${ENGLISH_PRACTICE.map(u => `<article class="chapter-card">
+          <small>Unit ${u.unit} · 第 ${u.pages} 页</small><h3>${esc(u.title)}</h3>
+          <div>已核对 ${bookSections(u).reduce((n,[key]) => n+checkedCount(u,key),0)} / 45 小题</div>
+          <button class="btn btn-soft btn-sm" data-unit="${u.unit}">进入练习 ${icon("arrow")}</button>
+        </article>`).join("")}</div>
+        <div><h2>写作 · 2026 年 6 月四级</h2>按 2026 年 6 月四级真题题意整理，范文原创。</div>
+        ${WRITING_PROMPTS.map(({title,q},i) => `<article class="question-card">
+          <h3>${esc(title)}</h3><p>${esc(q)}</p>
+          <textarea class="subjective-input" rows="8" data-writing="${i}" aria-label="${esc(title)}">${esc(book["writing"+i])}</textarea>
+          <p><output>${wordCount(book["writing"+i] || "")}</output> 词 · 要求 120–180 词</p>
+          <details data-example="${i}"><summary>查看原创范文</summary><p></p></details>
+        </article>`).join("")}
+      </section>`;
+    }
+
+
     // A session shares its order and cursor. Each drill keeps its own drafts and results.
     function selectTrack(session, key) {
       if (!session || session.drill === key) return;
@@ -838,9 +2621,14 @@
       const savedCourse = localStorage.getItem(ACTIVE_COURSE_KEY);
       if (COURSES.some(course => course.id === savedCourse)) activeCourseId = savedCourse;
     } catch (error) { /* 使用默认课程 */ }
-    if (location.hash === "#english") activeCourseId = "english";
+    if (location.hash === "#english" || location.hash === "#english-practice") activeCourseId = "english";
     window.addEventListener("hashchange", () => {
-      if (location.hash === "#english") switchCourse("english");
+      if (location.hash === "#english") { switchCourse("english"); ui.view = "home"; render(); }
+      if (location.hash === "#english-practice") {
+        switchCourse("english");
+        ui.view = "english-practice";
+        render();
+      }
     });
     let DATA = COURSES.find(course => course.id === activeCourseId);
     let STORE_KEY = storeKeyFor(activeCourseId);
@@ -848,6 +2636,64 @@
     let QUESTION_MAP = new Map(ALL.map(question => [question.id, question]));
     let CHAPTER_MAP = new Map(DATA.chapters.map(chapter => [chapter.id, chapter]));
     const $app = document.getElementById("app");
+    $app.addEventListener("toggle", ({target}) => {
+      if (target.matches("details[data-example]")) {
+        target.querySelector("p").textContent = target.open ? WRITING_PROMPTS[target.dataset.example].answer : "";
+      }
+    }, true);
+    $app.addEventListener("input", ({target}) => {
+      if (target.matches("[data-writing]")) {
+        book["writing"+target.dataset.writing] = target.value;
+        target.parentElement.querySelector("output").textContent = wordCount(target.value);
+        saveBook();
+      }
+      if (!target.matches("[data-field]")) return;
+      const row = target.closest("[data-book]");
+      const state = book[row.dataset.book] ||= {values:[]};
+      state.values[target.dataset.field] = target.value;
+      if (state.open) {
+        row.querySelector(".book-answer")?.remove();
+        row.querySelector("[data-check]").textContent = "核对 / 看答案";
+      }
+      state.open = state.checked = false;
+      if (book.group === "cloze") {
+        const choices = state.values.filter(Boolean);
+        if (new Set(choices).size !== choices.length) toast("每个词只能用一次，请调整重复的选项");
+      }
+      saveBook();
+      updateBookCount();
+    });
+    function updateBookCount() {
+      const unit = ENGLISH_PRACTICE.find(u => u.unit === book.unit);
+      const count = $app.querySelector("[data-group].active span");
+      count.textContent = checkedCount(unit,book.group) + "/" + (book.group === "cloze" ? 10 : unit[book.group].length);
+    }
+    $app.addEventListener("click", event => {
+      const btn = event.target.closest(".workbook button");
+      if (!btn || btn.dataset.action) return;
+      const {unit,group} = btn.dataset;
+      if (unit || group) {
+        if (unit) book.unit = Number(unit);
+        book.group = group || book["last"+book.unit] || "reading";
+        book["last"+book.unit] = book.group;
+        saveBook(); render(); scrollTop();
+        return;
+      }
+      const row = btn.closest("[data-book]");
+      if (!row) return;
+      const id = row.dataset.book;
+      if (btn.hasAttribute("data-redo")) delete book[id];
+      else {
+        const state = book[id] ||= {values:[]};
+        state.open = !state.open;
+        state.checked = true;
+      }
+      saveBook();
+      const u = ENGLISH_PRACTICE.find(u => u.unit === book.unit);
+      row.outerHTML = bookQuestion(u, book.group, Number(row.dataset.index));
+      updateBookCount();
+    });
+
     let storageAvailable = true;
     let toastTimer;
     let saveTimer;
@@ -906,7 +2752,7 @@
     }
     if (db.activeSession?.drill) db.settings.drill = db.activeSession.drill;
     let ui = {
-      view: "home",
+      view: location.hash === "#english-practice" ? "english-practice" : "home",
       session: validSession(db.activeSession) ? db.activeSession : null,
       wrongChapter: "all",
       wrongType: "all",
@@ -942,7 +2788,7 @@
     function switchCourse(courseId) {
       if (courseId === activeCourseId || !COURSES.some(course => course.id === courseId)) return;
       persist();
-      if (location.hash === "#english" && courseId !== "english") {
+      if (location.hash.startsWith("#english") && courseId !== "english") {
         history.replaceState(null, "", location.pathname + location.search);
       }
       activeCourseId = courseId;
@@ -1132,12 +2978,16 @@
       document.getElementById("mobile-nav").innerHTML = navHtml();
       document.getElementById("brand-course-name").textContent = DATA.name;
       document.getElementById("topbar-course-name").textContent = `${DATA.name} · ${DATA.shortName}`;
-      document.getElementById("course-data-count").textContent = `本地题库已就绪 · ${ALL.length} 题`;
+      document.getElementById("course-data-count").textContent = ui.view === "english-practice"
+        ? "课后练习 · 180 小题 + 3 道写作题"
+        : `本地题库已就绪 · ${ALL.length} 题`;
       document.title = `心晴题库 · ${DATA.name}` + (activeCourseId === "english" ? " · " + DATA.shortName : "");
     }
 
     function render() {
+      if (speakingText) stopEnglishSpeech();
       updateChrome();
+      if (ui.view === "english-practice" && activeCourseId === "english") { $app.innerHTML = renderEnglishPracticeHome(); return; }
       if (ui.view === "wrong") $app.innerHTML = renderWrong();
       else if (ui.view === "history") $app.innerHTML = renderHistory();
       else if (ui.view === "practice" && ui.session) $app.innerHTML = renderPractice();
@@ -1210,14 +3060,14 @@
           <div class="hero-visual" aria-hidden="true"><div class="orbit"><div class="orbit-core">${icon("logo")}</div><i class="orbit-dot one"></i><i class="orbit-dot two"></i></div></div>
         </section>
         <section class="stat-grid" aria-label="学习统计">
-          <div class="stat-card"><div class="stat-icon">${icon("book")}</div><div><strong class="stat-value">${ALL.length}</strong><span class="stat-label">当前课程题量</span></div></div>
+          <div class="stat-card"><div class="stat-icon">${icon("book")}</div><div><strong class="stat-value">${ALL.length}</strong><span class="stat-label">${activeCourseId === "english" ? "词表条目" : "当前课程题量"}</span></div></div>
           <button class="stat-card stat-link" data-action="navigate" data-view="history"><div class="stat-icon amber">${icon("edit")}</div><div><strong class="stat-value">${stats.done}</strong><span class="stat-label">已做题目 · 点击查看</span></div></button>
           <div class="stat-card"><div class="stat-icon green">${icon("check")}</div><div><strong class="stat-value">${stats.rate}%</strong><span class="stat-label">累计正确率</span></div></div>
           <button class="stat-card stat-link" data-action="navigate" data-view="wrong"><div class="stat-icon red">${icon("wrong")}</div><div><strong class="stat-value">${wrongCount()}</strong><span class="stat-label">错题集 · 点击查看</span></div></button>
         </section>
         ${!storageAvailable ? `<div class="resume-card"><div><strong>当前浏览器无法保存记录</strong><p>题目仍可正常练习，请勿使用限制本地存储的隐私窗口。</p></div></div>` : ""}
         ${DATA.notice ? `<div class="course-notice">${esc(DATA.notice)}</div>` : ""}
-        ${activeCourseId === "english" ? drillPicker() : ""}
+        ${activeCourseId === "english" ? `<div class="english-home-tools">${drillPicker()}<div class="english-home-actions"><button class="btn btn-soft" data-action="english-practice">${icon("book")}课后练习 · 按单元进入</button>${speechRatePicker()}</div></div>` : ""}
         ${resume}
         <div class="section-head"><div><h2>${esc(DATA.unitLabel)}</h2><p>${esc(DATA.unitHint)}</p></div></div>
         <section class="chapter-grid">${chapters}</section>
@@ -1413,7 +3263,7 @@
       const canMaster = !readOnly && answered && ui.session.source === "wrong" && db.wrong[question.id];
       return `<section class="answer-panel ${!readOnly && answered && !correct ? "is-wrong" : ""}" aria-live="polite">
         <div class="answer-feedback">${icon(symbol)}<span>${title}</span>${awaitingSelfGrade ? `<span class="self-grade"><button class="btn btn-sm btn-secondary" data-action="self-grade" data-result="true">符合参考要点</button><button class="btn btn-sm btn-danger-soft" data-action="self-grade" data-result="false">需要复习</button></span>` : ""}${canMaster ? `<span class="answer-marks"><button class="btn btn-sm btn-secondary" data-action="unfamiliar-current">陌生</button><button class="btn btn-sm ${correct ? "btn-secondary" : "btn-danger-soft"}" data-action="master-current">熟悉并移出</button></span>` : ""}</div>
-        <div class="answer-body"><div class="answer-line"><span class="label">${question.answerSource && question.answerSource.includes("非官方") ? "参考答案" : "正确答案"}</span><div class="value">${esc(answerText(question, true))}</div></div>
+        <div class="answer-body"><div class="answer-line"><span class="label">${question.answerSource && question.answerSource.includes("非官方") ? "参考答案" : "正确答案"}</span><div class="value">${esc(answerText(question, true))}${question.term && !readOnly && drill() !== "zh" ? speechButton(question.term) : ""}</div></div>
         ${!readOnly && (answered || revealed) ? `<div class="answer-line"><span class="label">你的答案</span><div class="value">${esc(userAnswerText(question, answer))}</div></div>` : ""}
         ${question.term && !readOnly && !correct ? vocabularyFeedback(question, answer) : ""}
         ${question.analysis ? `<div class="analysis"><strong>解析：</strong>${esc(question.analysis)}${question.analysisNote ? `<div class="analysis-note">${esc(question.analysisNote)}</div>` : ""}${analysisSources(question)}</div>` : ""}<div class="answer-source">答案来源：${esc(question.answerSource || DATA.answerSource)}</div></div>
@@ -1456,7 +3306,10 @@
           <article class="question-card">
             <div class="question-top">${(() => { const ch = CHAPTER_MAP.get(question.chapter); const typeText = TYPE_LABEL[question.type]; const same = ch.title === typeText; const chapterText = same && ch.name !== ch.title ? ch.name : ch.title; return `<span class="tag chapter">${esc(chapterText)}</span>${same && ch.name === ch.title ? "" : `<span class="tag type">${typeText}</span>`}`; })()}<span class="tag">${esc(question.difficulty)}</span><span class="question-index"><strong>${String(session.index + 1).padStart(2,"0")}</strong> / ${String(total).padStart(2,"0")}</span></div>
             ${question.term && !readOnly ? drillPicker() : ""}
-            <h3 class="question-text">${esc(prompt)}</h3>
+            ${question.term ? `<div class="speech-tools">${speechRatePicker()}
+              ${readOnly || hasResult(question) || drill() === "zh" ? '<button class="btn btn-secondary btn-sm" data-action="speech-stop">停止朗读</button>' : ""}
+            </div>` : ""}
+            <h3 class="question-text">${esc(prompt)}${question.term && (readOnly || drill() === "zh") ? speechButton(question.term) : ""}</h3>
             ${question.type === "multiple" && !readOnly && !hasResult(question) ? `<div class="question-hint">${icon("info")}本题有多个正确答案，选择后请点击确认答案</div>` : ""}
             ${isSubjective(question) && !readOnly ? `<div class="question-hint">${icon("info")}简答与分析题先作答，再对照原文参考答案自评</div>` : ""}
             ${renderOptions(question, readOnly)}
@@ -1604,12 +3457,19 @@
       if (!button || button.disabled) return;
       const action = button.dataset.action;
       if (action === "show-courses") showCourseSwitcher();
+      else if (action === "speak") speakEnglish(button.dataset.speak);
+      else if (action === "speech-stop") stopEnglishSpeech();
+      else if (action === "english-practice") { book.unit = 0; ui.view = "english-practice"; history.replaceState(null, "", location.pathname + location.search + "#english-practice"); render(); scrollTop(); }
+      else if (action === "back-english-practice") { ui.view = "home"; history.replaceState(null, "", location.pathname + location.search + "#english"); render(); scrollTop(); }
       else if (action === "switch-course") switchCourse(button.dataset.course);
       else if (action === "accept-synonym") acceptSynonym();
       else if (action === "drill") changeDrill(button.dataset.drill);
       else if (action === "self-grade") gradeSubjective(button.dataset.result === "true");
       else if (action === "start") requestStart(Number(button.dataset.chapter), "all", button.dataset.mode);
       else if (action === "navigate") {
+        // A storage event may redraw the previous course before hashchange.
+        // Only explicit navigation should discard the workbook hash.
+        if (ui.view === "english-practice") history.replaceState(null, "", "#english");
         if (button.dataset.view === "history") {
           ui.historyChapter = "all"; ui.historyResult = "all"; ui.historyLimit = 50;
         }
@@ -1713,6 +3573,7 @@
       }
     });
     $app.addEventListener("change", event => {
+      if (event.target.matches("[data-action='speech-rate']")) { db.settings.speechRate = Number(event.target.value) || 0.9; persist(); }
       if (event.target.id === "wrong-chapter") { ui.wrongChapter = event.target.value; render(); }
       if (event.target.id === "history-chapter") { ui.historyChapter = event.target.value; ui.historyLimit = 50; render(); }
       if (event.target.id === "practice-chapter") requestRange(Number(event.target.value), "all");
@@ -1745,7 +3606,7 @@
       if (event.key !== STORE_KEY || !event.newValue) return;
       try {
         mergeStoreData(JSON.parse(event.newValue));
-        if (ui.view === "practice") updateChrome(); else render();
+        if (["practice","english-practice"].includes(ui.view)) updateChrome(); else render();
       } catch (error) { /* 保留当前页面记录，等待下次成功保存 */ }
     });
     window.addEventListener("beforeunload", () => persist());
