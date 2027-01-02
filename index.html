@@ -536,6 +536,9 @@
       .drill { font-size: 13px; padding: 9px 2px; }
       .drill small { font-size: 11px; }
     }
+    @media (max-width: 380px) {
+      .drills { grid-template-columns: repeat(3,auto); }
+    }
   </style>
 </head>
 <body>
@@ -816,10 +819,15 @@
 
     const drills = {
       zh: ["英文", "中文", ["中文"]],
-      both: ["英文释义", "中文和英文", ["中文", "英文"]],
+      both: ["英文释义", "英文和中文", ["中文", "英文"]],
       en: ["英文释义和中文", "英文", ["英文"]]
     };
     function drill() { return ui.session?.drill || db.settings.drill || "zh"; }
+    // 双空按英文、中文展示，草稿和判分沿用原来的 [中文, 英文] 下标。
+    function vocabularyFields(mode = drill()) {
+      const fields = drills[mode][2].map((label, index) => ({ label, index }));
+      return mode === "both" ? fields.reverse() : fields;
+    }
     let speechVoices = [];
     function refreshSpeechVoices() {
       if ("speechSynthesis" in window) speechVoices = speechSynthesis.getVoices() || [];
@@ -2575,9 +2583,9 @@
       return field === "中文" ? chineseMatches(q, value) : englishMatches(q, value);
     }
     function vocabularyFeedback(q, answer) {
-      const parts = drills[drill()][2].map((field, i) => {
-        const ok = matchesField(q, field, answer[i]);
-        return field + (ok ? "正确" : "未匹配");
+      const parts = vocabularyFields().map(({ label, index }) => {
+        const ok = matchesField(q, label, answer[index]);
+        return label + (ok ? "正确" : "未匹配");
       });
       const correction = canAcceptSynonym(q)
         ? '<button class="btn btn-secondary btn-sm" data-action="accept-synonym">中文同义，改判正确</button>' : "";
@@ -2618,9 +2626,9 @@
     }
     function vocabularyForm(q) {
       const draft = ui.session.answers[q.id] || [];
-      const fields = drills[drill()][2];
-      return `<form id="blank-form" class="blank-form">${fields.map((label, i) =>
-        `<div class="blank-field"><label for="blank-${i}">${label}</label><input class="blank-input" id="blank-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${i + 1 < fields.length ? "next" : "done"}" value="${esc(draft[i] || "")}" placeholder="${label === "中文" ? "填写任一中文义项" : "拼写完整英文"}"></div>`
+      const fields = vocabularyFields();
+      return `<form id="blank-form" class="blank-form">${fields.map(({ label, index }, i) =>
+        `<div class="blank-field"><label for="blank-${i}">${label}</label><input class="blank-input" id="blank-${i}" data-blank="${index}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${i + 1 < fields.length ? "next" : "done"}" value="${esc(draft[index] || "")}" placeholder="${label === "中文" ? "填写任一中文义项" : "拼写完整英文"}"></div>`
       ).join("")}<div class="submit-row"><small>${drill() === "zh" ? "多个义项可用分号隔开" : "英文忽略大小写和多余空格"}${drill() === "both" ? " · 两空必填" : ""}</small><button class="btn" type="submit">确认答案${icon("check")}</button></div></form>`;
     }
 
@@ -2962,7 +2970,10 @@
 
     function userAnswerText(question, answer) {
       if (answer === undefined || answer === null || answer === "" || (Array.isArray(answer) && !answer.length)) return "未作答";
-      if (question.term) return answer.map((text, i) => (answer.length === 2 ? ["中文", "英文"][i] + "：" : "") + (text || "未填写")).join("\n");
+      if (question.term && answer.length === 2) {
+        return vocabularyFields("both").map(({ label, index }) => label + "：" + (answer[index] || "未填写")).join("\n");
+      }
+      if (question.term) return answer[0] || "未填写";
       if (isSubjective(question)) return String(answer);
       if (question.type === "single") {
         const letter = answer[0];
@@ -3160,6 +3171,11 @@
         gradeCurrent(answer);
       }
     }
+    function blankValues(inputs) {
+      const values = [];
+      for (const input of inputs) values[input.dataset.blank] = input.value;
+      return values;
+    }
     function submitCurrent() {
       const question = currentQuestion();
       if (!question || ui.session.mode === "read" || hasResult(question) || (isSubjective(question) && hasRevealed(question))) return;
@@ -3179,7 +3195,7 @@
         if (inputs.length !== drills[drill()][2].length) return;
         const empty = inputs.find(input => !/[\p{L}\p{N}]/u.test(input.value));
         if (empty) { empty.focus(); toast("请填写所有答案"); return; }
-        answer = inputs.map(input => input.value.trim());
+        answer = blankValues(inputs).map(value => value.trim());
         ui.session.answers[question.id] = answer;
       }
       if (question.type === "blank") {
@@ -3582,8 +3598,7 @@
       if (!ui.session) return;
       const question = currentQuestion();
       if (event.target.matches(".blank-input")) {
-        const values = [...document.querySelectorAll(".blank-input")].map(input => input.value);
-        ui.session.answers[question.id] = values;
+        ui.session.answers[question.id] = blankValues($app.querySelectorAll(".blank-input"));
         persist();
       } else if (event.target.id === "subjective-response") {
         ui.session.answers[question.id] = event.target.value;

@@ -185,6 +185,22 @@ const url = process.argv[2] || 'http://127.0.0.1:8789/';
     assert.equal(await p.inputValue('.speech-rate select'),'1');
     assert.deepEqual(await p.evaluate(()=>[ui.session.chapter,currentQuestion().term,hasResult(currentQuestion()),db.stats[currentQuestion().id].correct]),[5,'kick off',true,1]);
     console.log('Saved vocabulary session, synonyms and revealed notes OK');
+    await p.click('[data-action="resume"]');
+    await p.click('[data-drill="both"]');
+    const blanks=p.locator('.blank-input');
+    assert.deepEqual(await blanks.evaluateAll(inputs=>inputs.map(el=>[el.labels[0].textContent,el.placeholder,el.enterKeyHint])),
+      [['英文','拼写完整英文','next'],['中文','填写任一中文义项','done']]);
+    await blanks.first().fill('kick off');
+    await blanks.first().press('Enter');
+    assert.equal(await p.locator('.blank-input:focus').getAttribute('id'),'blank-1');
+    await p.keyboard.insertText('开始');
+    assert.deepEqual(await p.evaluate(()=>ui.session.answers[currentQuestion().id]),['开始','kick off']);
+    await p.reload();
+    await p.click('[data-action="resume"]');
+    assert.deepEqual(await blanks.evaluateAll(inputs=>inputs.map(el=>el.value)),['kick off','开始']);
+    await blanks.last().press('Enter');
+    assert.equal(await p.innerText('.answer-feedback span'),'回答正确');
+    console.log('English-first fields, Enter, draft reload and grading OK');
     await p.click('[data-action="navigate"][data-view="home"]:visible');
     await p.click('[data-action="english-practice"]');
     assert.deepEqual(await p.evaluate(()=>{
