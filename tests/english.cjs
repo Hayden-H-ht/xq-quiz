@@ -10,6 +10,42 @@ const url = process.argv[2] || 'http://127.0.0.1:8789/';
     p.on('pageerror', e => errors.push(e.message));
     p.on('request', r => { if (!r.url().startsWith(url)) errors.push(r.url()); });
     p.setDefaultTimeout(4000);
+    await p.goto(url+'#english-random-definition');
+    assert.equal(await p.locator('[data-random-definition-option]').count(),4);
+    assert.equal(await p.locator('[data-random-definition-page]').count(),1);
+    const randomData = await p.evaluate(() => {
+      const units = new Set(), samples = [];
+      for (let i = 0; i < 500; i++) {
+        const item = createRandomDefinitionQuestion();
+        units.add(item.target.chapter);
+        const keys = item.options.map(option => randomDefinitionKey(option.definition));
+        if (item.target.type !== 'word' || item.options.length !== 4 || new Set(keys).size !== 4 || item.options.filter(option => option.isCorrect).length !== 1 || item.options.some(option => option.term === item.target.term && !option.isCorrect) || item.options.some(option => !option.isCorrect && randomDefinitionContainsTerm(item.target.term, option.definition))) {
+          throw Error('invalid random definition item');
+        }
+        samples.push(item);
+      }
+      return {wordCount:ENGLISH_RANDOM_WORDS.length, units:[...units].sort((a,b)=>a-b), samples:samples.length};
+    });
+    assert.equal(randomData.wordCount,144);
+    assert.deepEqual(randomData.units,[1,2,3,4,5]);
+    assert.equal(randomData.samples,500);
+    const firstRandomTarget = await p.locator('[data-random-target]').textContent();
+    await p.locator('[data-random-definition-option]').first().click();
+    assert.equal(await p.locator('.random-definition-answer').count(),1);
+    assert.equal(await p.locator('[data-random-definition-option]').count(),4);
+    assert.equal(await p.locator('[data-random-definition-option]:disabled').count(),4);
+    assert.match(await p.innerText('.random-definition-answer'),/正确解释/);
+    await p.click('[data-action="random-definition-next"]');
+    assert.equal(await p.locator('.random-definition-answer').count(),0);
+    assert.notEqual(await p.locator('[data-random-target]').textContent(),firstRandomTarget);
+    for(const width of [390,320]) {
+      await p.setViewportSize({width,height:800});
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'random definition overflow '+width);
+      assert.equal(await p.locator('[data-random-definition-option]').count(),4);
+    }
+    await p.locator('[data-action="back-english-random-definition"]').first().click();
+    assert.equal(new URL(p.url()).hash,'#english');
+    assert.equal(await p.locator('[data-action="english-random-definition"]').count(),1);
     await p.goto(url+'#english-practice');
     assert.equal(await p.locator('[data-unit]').count(),4);
     assert.deepEqual(await p.evaluate(() => ENGLISH_PRACTICE.map(u => [
